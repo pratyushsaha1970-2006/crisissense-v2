@@ -34,7 +34,8 @@ function makeItem(
     needsVerification,
     verificationReasons: needsVerification ? ["Low confidence"] : [],
     vulnerableGroups: [],
-    priorityScore: urgency === "critical" ? 90 : urgency === "high" ? 70 : urgency === "medium" ? 45 : 15,
+    priorityScore:
+      urgency === "critical" ? 90 : urgency === "high" ? 70 : urgency === "medium" ? 45 : 15,
     responseTarget:
       urgency === "critical"
         ? "15 min"
@@ -125,9 +126,7 @@ describe("QueuePanel", () => {
       />
     );
 
-    expect(
-      screen.getByText("Partial: 1 of 2 by AI, rest are rule-based estimates")
-    ).toBeTruthy();
+    expect(screen.getByText("Partial: 1 of 2 by AI, rest are rule-based estimates")).toBeTruthy();
   });
 
   it("shows the Backup mode badge when aiConfigured is true and mode is backup", () => {

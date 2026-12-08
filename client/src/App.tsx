@@ -352,7 +352,11 @@ function AppContent() {
               />
             </div>
           </div>
-          <div id="queue-panel" tabIndex={-1} className="md:col-span-7 space-y-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400">
+          <div
+            id="queue-panel"
+            tabIndex={-1}
+            className="md:col-span-7 space-y-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+          >
             <DashboardStrip stats={dashboardStats} />
             <QueuePanel
               items={queueState.items}
@@ -365,9 +369,7 @@ function AppContent() {
               onSplit={handleSplit}
               onRetry={handleRetryWithAi}
               retryingId={retryingId}
-              emptyMessage={
-                activeTab === "simulate" ? t("queue.emptySimulate") : undefined
-              }
+              emptyMessage={activeTab === "simulate" ? t("queue.emptySimulate") : undefined}
             />
           </div>
         </div>
@@ -381,12 +383,7 @@ function AppContent() {
           <TrustPanel />
         </div>
 
-        <div
-          id="panel-map"
-          role="tabpanel"
-          aria-labelledby="tab-map"
-          hidden={activeTab !== "map"}
-        >
+        <div id="panel-map" role="tabpanel" aria-labelledby="tab-map" hidden={activeTab !== "map"}>
           {activeTab === "map" ? (
             <Suspense
               fallback={

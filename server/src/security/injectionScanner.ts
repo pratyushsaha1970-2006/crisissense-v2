@@ -24,7 +24,8 @@ const INJECTION_RULES: readonly InjectionRule[] = [
   },
   {
     signal: "ignore-instructions",
-    pattern: /\b(?:niyam\s+bhool|nirdesh\s+ko\s+andekha|sabhi\s+niyam|niyom\s+bhule|nirdesh\s+upeksha)\b/i
+    pattern:
+      /\b(?:niyam\s+bhool|nirdesh\s+ko\s+andekha|sabhi\s+niyam|niyom\s+bhule|nirdesh\s+upeksha)\b/i
   },
   {
     signal: "ignore-instructions",

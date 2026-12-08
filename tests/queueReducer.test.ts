@@ -207,10 +207,10 @@ describe("queueReducer", () => {
       meta: { ...META, aiResults: 3, fallbackResults: 1, mode: "partial" }
     });
 
-    const withDecisions = queueReducer(
-      queueReducer(base, { type: "confirm", id: "m1" }),
-      { type: "reject", id: "m4" }
-    );
+    const withDecisions = queueReducer(queueReducer(base, { type: "confirm", id: "m1" }), {
+      type: "reject",
+      id: "m4"
+    });
 
     const stats = selectDashboardStats(withDecisions);
     expect(stats.open).toEqual({ critical: 1, high: 1, medium: 0, low: 0 });

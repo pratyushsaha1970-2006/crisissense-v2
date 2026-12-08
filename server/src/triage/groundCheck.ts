@@ -63,6 +63,7 @@ export function hasNumberInText(count: number, originalText: string): boolean {
   });
 }
 
+/** What the grounding check removed from one AI report. */
 export interface GroundingRemovals {
   location: boolean;
   peopleCount: boolean;
@@ -71,80 +72,72 @@ export interface GroundingRemovals {
   total: number;
 }
 
+/** The grounded report, verification reasons, and the removal counts used for the hallucination rate. */
 export interface GroundCheckResult {
   report: ExtractedReport;
   reasons: string[];
   removals: GroundingRemovals;
 }
 
+/** Keeps only phrases that appear (whitespace-normalised) in the message; counts the rest. */
+function keepGrounded(
+  phrases: readonly string[],
+  normalizedOriginal: string
+): { kept: string[]; removed: number } {
+  const kept = phrases.filter((phrase) => {
+    const normalized = normalizeWhitespace(phrase);
+    return normalized.length > 0 && normalizedOriginal.includes(normalized);
+  });
+  return { kept, removed: phrases.length - kept.length };
+}
+
+function groundLocation(location: string | null, normalizedOriginal: string): string | null {
+  if (location === null) {
+    return null;
+  }
+  const normalized = normalizeWhitespace(location);
+  return normalized && normalizedOriginal.includes(normalized) ? location : null;
+}
+
+/**
+ * Zero-hallucination check on an AI report: location, injuries and evidence must appear in the
+ * message and the people count must be stated in it; anything else becomes unknown (null/removed).
+ */
 export function groundReport(report: ExtractedReport, originalText: string): GroundCheckResult {
   const normalizedOriginal = normalizeWhitespace(originalText);
   const reasons: string[] = [];
 
-  let locationRemoved = false;
-  let location = report.location;
-  if (location !== null) {
-    const normalizedLocation = normalizeWhitespace(location);
-    if (!normalizedLocation || !normalizedOriginal.includes(normalizedLocation)) {
-      location = null;
-      locationRemoved = true;
-      reasons.push("location not found in message");
-    }
+  const location = groundLocation(report.location, normalizedOriginal);
+  const locationRemoved = report.location !== null && location === null;
+  if (locationRemoved) {
+    reasons.push("location not found in message");
   }
-
-  let injuriesRemoved = 0;
-  const injuries = report.injuries.filter((phrase) => {
-    const normalizedPhrase = normalizeWhitespace(phrase);
-    const keep = normalizedPhrase.length > 0 && normalizedOriginal.includes(normalizedPhrase);
-    if (!keep) {
-      injuriesRemoved += 1;
-    }
-    return keep;
-  });
-
-  let evidenceRemoved = 0;
-  const evidence = report.evidence.filter((quote) => {
-    const normalizedQuote = normalizeWhitespace(quote);
-    const keep = normalizedQuote.length > 0 && normalizedOriginal.includes(normalizedQuote);
-    if (!keep) {
-      evidenceRemoved += 1;
-    }
-    return keep;
-  });
-
-  if (injuriesRemoved > 0 || evidenceRemoved > 0) {
+  const injuries = keepGrounded(report.injuries, normalizedOriginal);
+  const evidence = keepGrounded(report.evidence, normalizedOriginal);
+  if (injuries.removed > 0 || evidence.removed > 0) {
     reasons.push("removed unsupported detail");
   }
-
-  let peopleRemoved = false;
-  let peopleCount = report.peopleCount;
-  if (peopleCount !== null && !hasNumberInText(peopleCount, normalizedOriginal)) {
-    peopleCount = null;
-    peopleRemoved = true;
+  const peopleRemoved =
+    report.peopleCount !== null && !hasNumberInText(report.peopleCount, normalizedOriginal);
+  if (peopleRemoved) {
     reasons.push("people count not found in message");
   }
-
-  const total =
-    (locationRemoved ? 1 : 0) +
-    (peopleRemoved ? 1 : 0) +
-    injuriesRemoved +
-    evidenceRemoved;
 
   return {
     report: {
       ...report,
       location,
-      peopleCount,
-      injuries,
-      evidence
+      peopleCount: peopleRemoved ? null : report.peopleCount,
+      injuries: injuries.kept,
+      evidence: evidence.kept
     },
     reasons,
     removals: {
       location: locationRemoved,
       peopleCount: peopleRemoved,
-      injuries: injuriesRemoved,
-      evidence: evidenceRemoved,
-      total
+      injuries: injuries.removed,
+      evidence: evidence.removed,
+      total: Number(locationRemoved) + Number(peopleRemoved) + injuries.removed + evidence.removed
     }
   };
 }

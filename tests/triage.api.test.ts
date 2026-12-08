@@ -3,9 +3,14 @@ import path from "node:path";
 import request from "supertest";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../server/src/app.js";
-import { createGeminiClient, type LlmClient, type LlmGenerateJsonArgs } from "../server/src/triage/llm.js";
+import {
+  createGeminiClient,
+  type LlmClient,
+  type LlmGenerateJsonArgs
+} from "../server/src/triage/llm.js";
 import type { TriageResult } from "../server/src/triage/schema.js";
 import type { TriageMeta } from "../server/src/triage/triageService.js";
+import type { CircuitBreaker } from "../server/src/triage/circuitBreaker.js";
 
 interface TriageApiResponseBody {
   results: TriageResult[];
@@ -49,10 +54,12 @@ describe("POST /api/triage", () => {
       isOpen: () => {
         throw new Error("Unexpected boom in breaker");
       }
-    } as unknown as import("../server/src/triage/circuitBreaker.js").CircuitBreaker;
+    } as unknown as CircuitBreaker;
 
     const app = createApp({ llm: null, circuitBreaker: brokenBreaker });
-    const res = await request(app).post("/api/triage").send({ messages: ["help"] });
+    const res = await request(app)
+      .post("/api/triage")
+      .send({ messages: ["help"] });
 
     expect(res.status).toBe(500);
     expect(res.body).toEqual({ error: "Internal error" });
@@ -94,9 +101,7 @@ describe("POST /api/triage", () => {
               plans: [
                 {
                   id: "m1",
-                  suggestions: [
-                    { unitId: "water_rescue_boat", rationale: "Water rescue needed." }
-                  ]
+                  suggestions: [{ unitId: "water_rescue_boat", rationale: "Water rescue needed." }]
                 }
               ]
             }),
@@ -188,9 +193,7 @@ describe("POST /api/triage", () => {
             plans: [
               {
                 id: "m1",
-                suggestions: [
-                  { unitId: "water_rescue_boat", rationale: "Water rescue needed." }
-                ]
+                suggestions: [{ unitId: "water_rescue_boat", rationale: "Water rescue needed." }]
               }
             ]
           }),
@@ -477,9 +480,7 @@ describe("POST /api/triage", () => {
               plans: [
                 {
                   id: "m1",
-                  suggestions: [
-                    { unitId: "water_rescue_boat", rationale: "Water rescue needed." }
-                  ]
+                  suggestions: [{ unitId: "water_rescue_boat", rationale: "Water rescue needed." }]
                 }
               ]
             })
@@ -488,10 +489,9 @@ describe("POST /api/triage", () => {
 
         extractorCalls++;
         if (extractorCalls === 1) {
-          throw Object.assign(
-            new Error("schema produces a constraint that has too many states"),
-            { status: 400 }
-          );
+          throw Object.assign(new Error("schema produces a constraint that has too many states"), {
+            status: 400
+          });
         }
         return {
           text: JSON.stringify({
@@ -541,7 +541,9 @@ describe("POST /api/triage", () => {
 
     try {
       const app = createApp();
-      const res = await request(app).post("/api/triage").send({ messages: ["need food"] });
+      const res = await request(app)
+        .post("/api/triage")
+        .send({ messages: ["need food"] });
       expect(res.status).toBe(200);
       const body = res.body as TriageApiResponseBody;
       expect(body.meta.aiConfigured).toBe(false);
@@ -594,9 +596,15 @@ describe("POST /api/triage", () => {
   it("returns 429 rate-limit response after exceeding configured request limit", async () => {
     const app = createApp({ llm: null, rateLimitMax: 2, rateLimitWindowMs: 60_000 });
 
-    const r1 = await request(app).post("/api/triage").send({ messages: ["help 1"] });
-    const r2 = await request(app).post("/api/triage").send({ messages: ["help 2"] });
-    const r3 = await request(app).post("/api/triage").send({ messages: ["help 3"] });
+    const r1 = await request(app)
+      .post("/api/triage")
+      .send({ messages: ["help 1"] });
+    const r2 = await request(app)
+      .post("/api/triage")
+      .send({ messages: ["help 2"] });
+    const r3 = await request(app)
+      .post("/api/triage")
+      .send({ messages: ["help 3"] });
 
     expect(r1.status).toBe(200);
     expect(r2.status).toBe(200);

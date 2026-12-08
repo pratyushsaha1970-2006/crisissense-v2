@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CircuitBreaker } from "../server/src/triage/circuitBreaker.js";
-import { extract } from "../server/src/triage/extractor.js";
+import { extract } from "../server/src/agents/extractor.js";
 import { geminiExtractorSchema } from "../server/src/triage/geminiSchema.js";
 import type {
   LlmClient,
@@ -11,7 +11,9 @@ import { ExtractedReportSchema } from "../server/src/triage/schema.js";
 
 describe("geminiExtractorSchema", () => {
   it("has the exact same property names as ExtractedReportSchema", () => {
-    const schemaProps = Object.keys(geminiExtractorSchema.properties.reports.items.properties).sort();
+    const schemaProps = Object.keys(
+      geminiExtractorSchema.properties.reports.items.properties
+    ).sort();
     const requiredProps = [...geminiExtractorSchema.properties.reports.items.required].sort();
     const zodProps = Object.keys(ExtractedReportSchema.shape).sort();
 
@@ -184,12 +186,20 @@ describe("extract batching, concurrency, circuit breaker, and safe logging", () 
   it("counts at most 1 circuit breaker failure per request, opens after 3 failed requests for 30s, does not count 429 rate limits, and closes after 1 trial batch in half-open", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     let nowMs = 10_000;
-    const breaker = new CircuitBreaker({ failureThreshold: 3, cooldownMs: 30_000, now: () => nowMs });
+    const breaker = new CircuitBreaker({
+      failureThreshold: 3,
+      cooldownMs: 30_000,
+      now: () => nowMs
+    });
     let failureMode: "503" | "429" | "none" = "429";
 
     const generateJson = vi.fn(async (args: LlmGenerateJsonArgs) => {
       if (failureMode === "429") {
-        throw Object.assign(new Error("RESOURCE_EXHAUSTED"), { status: 429, isRateLimitFailFast: true, busyModelCount: 2 });
+        throw Object.assign(new Error("RESOURCE_EXHAUSTED"), {
+          status: 429,
+          isRateLimitFailFast: true,
+          busyModelCount: 2
+        });
       }
       if (failureMode === "503") {
         throw Object.assign(new Error("UNAVAILABLE"), { status: 503 });

@@ -1,4 +1,9 @@
-import { NIGHT_SHIFT, formatSimTime, toSimMinutes, type NightShiftWave } from "../data/nightShift.js";
+import {
+  NIGHT_SHIFT,
+  formatSimTime,
+  toSimMinutes,
+  type NightShiftWave
+} from "../data/nightShift.js";
 import type { TranslationKey } from "../i18n/strings.en.js";
 
 export type SimStatus = "idle" | "playing" | "paused" | "done";

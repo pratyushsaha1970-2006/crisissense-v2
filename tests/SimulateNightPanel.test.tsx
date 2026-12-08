@@ -143,14 +143,18 @@ describe("SimulateNightPanel", () => {
     const baseItem = makeWaveResponse(1, "ai").results[0]!;
     const existingItems = [
       { ...baseItem, id: "w1-rejected", operatorStatus: "Rejected" as const },
-      { ...baseItem, id: "w1-merged", duplicateOf: "w1-open-1", operatorStatus: "Pending" as const },
+      {
+        ...baseItem,
+        id: "w1-merged",
+        duplicateOf: "w1-open-1",
+        operatorStatus: "Pending" as const
+      },
       ...Array.from({ length: 22 }, (_, i) => ({
         ...baseItem,
         id: `w1-open-${i + 1}`,
         originalText: `Open incident ${i + 1}`,
         operatorStatus: (i === 0 ? "Confirmed by operator" : "Pending") as
-          | "Confirmed by operator"
-          | "Pending"
+          "Confirmed by operator" | "Pending"
       }))
     ];
 

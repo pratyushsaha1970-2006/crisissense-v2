@@ -6,7 +6,10 @@ import { guardVagueLocation } from "../server/src/triage/locationGuard.js";
 import type { LlmClient, LlmGenerateJsonArgs } from "../server/src/triage/llm.js";
 import type { ExtractedReport } from "../server/src/triage/schema.js";
 
-function makeReport(location: string | null, flags: ExtractedReport["flags"] = []): ExtractedReport {
+function makeReport(
+  location: string | null,
+  flags: ExtractedReport["flags"] = []
+): ExtractedReport {
   return {
     id: "m1",
     language: "english",
@@ -164,9 +167,11 @@ describe("vague-location guard in full pipeline", () => {
       expect(result.place).toBeNull();
       expect(result.report.flags).toContain("insufficient_info");
       expect(result.trace.map((t) => `${t.agent}:${t.version}`)).toContain("Extractor:v2");
-      expect(result.trace.some((t) => t.note === `Guard · vague location removed: '${expectedRemoved[idx]}'`)).toBe(
-        true
-      );
+      expect(
+        result.trace.some(
+          (t) => t.note === `Guard · vague location removed: '${expectedRemoved[idx]}'`
+        )
+      ).toBe(true);
     });
   });
 });

@@ -14,7 +14,14 @@
     {
       "unitId": "ambulance_108",
       "label": "108 ambulance (ALS)",
-      "capabilities": ["emergency_medical_transport", "bleeding", "unconscious", "breathing_emergency", "labour_pain", "snake_bite"]
+      "capabilities": [
+        "emergency_medical_transport",
+        "bleeding",
+        "unconscious",
+        "breathing_emergency",
+        "labour_pain",
+        "snake_bite"
+      ]
     },
     {
       "unitId": "medical_team",

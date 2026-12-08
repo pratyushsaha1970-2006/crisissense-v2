@@ -66,7 +66,11 @@ const SAMPLE_RESULTS: TriageResult[] = [
     duplicates: [],
     mergeReason: null,
     suggestions: [
-      { unitId: "water_rescue_boat", label: "NDRF/SDRF water rescue boat team", rationale: "Trapped by water." }
+      {
+        unitId: "water_rescue_boat",
+        label: "NDRF/SDRF water rescue boat team",
+        rationale: "Trapped by water."
+      }
     ],
     trace: [{ agent: "Extractor", version: "v1", source: "ai", model: "gemini-2.5-flash" }]
   },
@@ -156,10 +160,10 @@ describe("Accessibility audit (axe-core)", () => {
           });
         }
         if (url === "/api/places") {
-          return new Response(
-            JSON.stringify({ version: "gazetteer.v1", places: DEFAULT_PLACES }),
-            { status: 200, headers: { "Content-Type": "application/json" } }
-          );
+          return new Response(JSON.stringify({ version: "gazetteer.v1", places: DEFAULT_PLACES }), {
+            status: 200,
+            headers: { "Content-Type": "application/json" }
+          });
         }
         if (url === "/api/triage") {
           return new Response(

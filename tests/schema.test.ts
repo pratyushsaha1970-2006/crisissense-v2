@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  ExtractedReportSchema,
-  TriageRequestSchema
-} from "../server/src/triage/schema.js";
+import { ExtractedReportSchema, TriageRequestSchema } from "../server/src/triage/schema.js";
 
 function makeValidReport() {
   return {

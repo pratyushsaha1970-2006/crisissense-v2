@@ -47,11 +47,14 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Format check (Prettier)
+        run: npm run format:check
+
       - name: Type check
         run: npm run typecheck
 
-      - name: Tests
-        run: npm test
+      - name: Tests with coverage (fails under the thresholds in vitest.config.ts)
+        run: npm run test:coverage
 
       - name: Offline evaluation (rule backup, no API key needed)
         run: npm run eval -- --offline

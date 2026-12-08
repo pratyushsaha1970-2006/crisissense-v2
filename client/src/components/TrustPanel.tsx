@@ -146,20 +146,14 @@ const METRICS: readonly MetricDefinition[] = [
     labelKey: "trust.metric.hallucinationRate.label",
     explanationKey: "trust.metric.hallucinationRate.explanation",
     format: (e, t) =>
-      e.totals.assertedFacts === 0
-        ? t("trust.naZeroFacts")
-        : fmtPct(e.totals.hallucinationRate, t)
+      e.totals.assertedFacts === 0 ? t("trust.naZeroFacts") : fmtPct(e.totals.hallucinationRate, t)
   },
   {
     key: "aiCoverage",
     labelKey: "trust.metric.aiCoverage.label",
     explanationKey: "trust.metric.aiCoverage.explanation",
     format: (e, t) =>
-      fmtPct(
-        e.totals.aiCoverage ??
-          (e.count === 0 ? 0 : (e.count - e.fallbackCount) / e.count),
-        t
-      )
+      fmtPct(e.totals.aiCoverage ?? (e.count === 0 ? 0 : (e.count - e.fallbackCount) / e.count), t)
   },
   {
     key: "fallbackCount",
@@ -181,9 +175,7 @@ function ConfusionMatrixTable({
   return (
     <div className="overflow-x-auto rounded-lg border border-slate-800 bg-slate-950/60 p-3">
       <table className="w-full text-left text-xs sm:text-sm border-collapse">
-        <caption className="text-left text-sm font-semibold text-slate-100 pb-2">
-          {caption}
-        </caption>
+        <caption className="text-left text-sm font-semibold text-slate-100 pb-2">{caption}</caption>
         <thead>
           <tr className="border-b border-slate-800 text-slate-300">
             <th scope="col" className="py-2 pr-3 font-medium">
@@ -240,9 +232,7 @@ function PerLanguageTable({
   return (
     <div className="overflow-x-auto rounded-lg border border-slate-800 bg-slate-950/60 p-3">
       <table className="w-full text-left text-xs sm:text-sm border-collapse">
-        <caption className="text-left text-sm font-semibold text-slate-100 pb-2">
-          {caption}
-        </caption>
+        <caption className="text-left text-sm font-semibold text-slate-100 pb-2">{caption}</caption>
         <thead>
           <tr className="border-b border-slate-800 text-slate-300">
             <th scope="col" className="py-2 pr-3 font-medium">
@@ -320,7 +310,9 @@ function EvaluationColumn({
         ) : null}
         {entry && entry.mode === "ai" ? (
           <p className="mt-2 rounded-md border border-sky-500/40 bg-sky-950/40 px-2.5 py-1.5 text-xs text-sky-100">
-            {t("trust.aiCoverageNote", { handled: aiHandledCount, total: entry.count })}
+            {aiHandledCount === entry.count
+              ? t("trust.aiCoverageAll", { total: entry.count })
+              : t("trust.aiCoverageNote", { handled: aiHandledCount, total: entry.count })}
           </p>
         ) : null}
       </div>

@@ -130,10 +130,7 @@ export function IntakePanel({ onTriageLoaded }: IntakePanelProps) {
       <form onSubmit={(e) => void handleSubmit(e)} noValidate className="space-y-4">
         <div>
           <div className="flex items-center justify-between gap-2 mb-1.5">
-            <label
-              htmlFor="triage-messages"
-              className="block text-sm font-medium text-slate-200"
-            >
+            <label htmlFor="triage-messages" className="block text-sm font-medium text-slate-200">
               {t("intake.label")}
             </label>
             <span className="text-xs font-medium text-slate-300">

@@ -19,10 +19,7 @@ const DEFAULT_SCORE_BY_URGENCY: Readonly<Record<ExtractedReport["urgency"], numb
 };
 
 export type OperatorStatus =
-  | "Pending"
-  | "Confirmed by operator"
-  | "Edited by operator"
-  | "Rejected";
+  "Pending" | "Confirmed by operator" | "Edited by operator" | "Rejected";
 
 export interface TriageMeta {
   promptVersion: string;
@@ -162,8 +159,7 @@ export function queueReducer(state: QueueState, action: QueueAction): QueueState
         const prefixedId = prefixId(cloned.id);
         const rawDupOf = cloned.duplicateOf;
         const isCrossWave = rawDupOf !== null && existingIds.has(rawDupOf);
-        const finalDupOf =
-          rawDupOf === null ? null : isCrossWave ? rawDupOf : prefixId(rawDupOf);
+        const finalDupOf = rawDupOf === null ? null : isCrossWave ? rawDupOf : prefixId(rawDupOf);
 
         if (isCrossWave && rawDupOf !== null) {
           const entry = attachedToExisting.get(rawDupOf) ?? {
@@ -213,17 +209,16 @@ export function queueReducer(state: QueueState, action: QueueAction): QueueState
           return item;
         }
         const mergedDuplicates = attached
-          ? [
-              ...item.duplicates,
-              ...attached.ids.filter((id) => !item.duplicates.includes(id))
-            ]
+          ? [...item.duplicates, ...attached.ids.filter((id) => !item.duplicates.includes(id))]
           : item.duplicates;
         const existingRelated = item.relatedTo ?? [];
         const mergedRelated = related
           ? [...existingRelated, ...related.ids.filter((id) => !existingRelated.includes(id))]
           : existingRelated;
         const updatedFlags =
-          related && !item.report.flags.includes("possible_duplicate") && item.report.flags.length < 5
+          related &&
+          !item.report.flags.includes("possible_duplicate") &&
+          item.report.flags.length < 5
             ? [...item.report.flags, "possible_duplicate" as const]
             : item.report.flags;
 
@@ -236,7 +231,9 @@ export function queueReducer(state: QueueState, action: QueueAction): QueueState
           duplicates: mergedDuplicates,
           mergeReason: attached ? (item.mergeReason ?? attached.mergeReason) : item.mergeReason,
           relatedTo: mergedRelated,
-          relatedReason: related ? (item.relatedReason ?? related.relatedReason) : item.relatedReason
+          relatedReason: related
+            ? (item.relatedReason ?? related.relatedReason)
+            : item.relatedReason
         };
       });
 

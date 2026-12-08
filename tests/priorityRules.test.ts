@@ -111,14 +111,16 @@ describe("priorityRules (rules.v1)", () => {
 
   it("enforces night-shift life-safety & high-risk rules (n31, n28, n14, n25, n05)", () => {
     const n31 = applyPriorityRules({
-      maskedText: "Digha: 2 fishing trawlers not returned since last evening, 11 crew on board, no radio contact",
+      maskedText:
+        "Digha: 2 fishing trawlers not returned since last evening, 11 crew on board, no radio contact",
       report: makeReport({ urgency: "medium", peopleCount: 11 }),
       vulnerableGroups: []
     });
     expect(n31.urgency).toBe("critical");
 
     const n28 = applyPriorityRules({
-      maskedText: "Child with high fever and fits at Durgachak, we cannot reach the hospital because of water",
+      maskedText:
+        "Child with high fever and fits at Durgachak, we cannot reach the hospital because of water",
       report: makeReport({ urgency: "low" }),
       vulnerableGroups: ["child"]
     });
@@ -146,14 +148,16 @@ describe("priorityRules (rules.v1)", () => {
     expect(electrocuted.urgency).toBe("critical");
 
     const n25 = applyPriorityRules({
-      maskedText: "Tamluk: diabetic patient needs insulin, fridge off since evening, roads blocked.",
+      maskedText:
+        "Tamluk: diabetic patient needs insulin, fridge off since evening, roads blocked.",
       report: makeReport({ urgency: "high" }),
       vulnerableGroups: ["medical_dependency"]
     });
     expect(n25.urgency).toBe("high");
 
     const n05 = applyPriorityRules({
-      maskedText: "Power cut in Mahishadal since 2 hours, my father is on oxygen concentrator at home.",
+      maskedText:
+        "Power cut in Mahishadal since 2 hours, my father is on oxygen concentrator at home.",
       report: makeReport({ urgency: "high" }),
       vulnerableGroups: ["medical_dependency"]
     });
@@ -162,7 +166,8 @@ describe("priorityRules (rules.v1)", () => {
 
   it("caps negated/status-update messages with negation trace note and enforces relief-only ceiling", () => {
     const negated = applyPriorityRules({
-      maskedText: "Panskura shop fire is now under control by locals, nobody injured, only smoke left",
+      maskedText:
+        "Panskura shop fire is now under control by locals, nobody injured, only smoke left",
       report: makeReport({ urgency: "critical" }),
       vulnerableGroups: []
     });

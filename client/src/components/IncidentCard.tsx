@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import type { ExtractedReport, TraceEntry, VulnerableGroup } from "../../../server/src/triage/schema.js";
+import type {
+  ExtractedReport,
+  TraceEntry,
+  VulnerableGroup
+} from "../../../server/src/triage/schema.js";
 import { DEFAULT_PLACES, type PlaceOption } from "../data/places.js";
 import type { EditPatch, QueueItem } from "../state/queueReducer.js";
 import { useT, type TranslationKey } from "../i18n/i18n.js";
@@ -94,7 +98,12 @@ function UrgencyIcon({ type }: { type: "alert" | "warning" | "clock" | "info" })
   switch (type) {
     case "alert":
       return (
-        <svg className="h-4 w-4 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <svg
+          className="h-4 w-4 shrink-0"
+          viewBox="0 0 20 20"
+          fill="currentColor"
+          aria-hidden="true"
+        >
           <path
             fillRule="evenodd"
             d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l6.518 11.591c.75 1.334-.213 2.98-1.742 2.98H3.48c-1.53 0-2.492-1.646-1.743-2.98L8.257 3.1zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-7a1 1 0 00-1 1v3a1 1 0 002 0V7a1 1 0 00-1-1z"
@@ -104,7 +113,12 @@ function UrgencyIcon({ type }: { type: "alert" | "warning" | "clock" | "info" })
       );
     case "warning":
       return (
-        <svg className="h-4 w-4 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <svg
+          className="h-4 w-4 shrink-0"
+          viewBox="0 0 20 20"
+          fill="currentColor"
+          aria-hidden="true"
+        >
           <path
             fillRule="evenodd"
             d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v4a1 1 0 102 0V7zm-1 7a1 1 0 100-2 1 1 0 000 2z"
@@ -114,7 +128,12 @@ function UrgencyIcon({ type }: { type: "alert" | "warning" | "clock" | "info" })
       );
     case "clock":
       return (
-        <svg className="h-4 w-4 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <svg
+          className="h-4 w-4 shrink-0"
+          viewBox="0 0 20 20"
+          fill="currentColor"
+          aria-hidden="true"
+        >
           <path
             fillRule="evenodd"
             d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.5 2.5a1 1 0 001.414-1.414L11 9.586V6z"
@@ -124,7 +143,12 @@ function UrgencyIcon({ type }: { type: "alert" | "warning" | "clock" | "info" })
       );
     case "info":
       return (
-        <svg className="h-4 w-4 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <svg
+          className="h-4 w-4 shrink-0"
+          viewBox="0 0 20 20"
+          fill="currentColor"
+          aria-hidden="true"
+        >
           <path
             fillRule="evenodd"
             d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
@@ -319,7 +343,9 @@ export function IncidentCard({
             {item.report.location ? (
               <span>
                 {item.report.location}
-                {item.place ? ` (${item.place.name}${item.placeVerified ? t("card.placeVerified") : ""})` : ""}
+                {item.place
+                  ? ` (${item.place.name}${item.placeVerified ? t("card.placeVerified") : ""})`
+                  : ""}
               </span>
             ) : (
               <span className="italic text-slate-300">{t("card.unknown")}</span>
@@ -337,7 +363,9 @@ export function IncidentCard({
         <div className="flex gap-1.5 sm:col-span-2">
           <dt className="text-slate-400">{t("card.injuriesLabel")}</dt>
           <dd className="text-slate-100">
-            {item.report.injuries.length > 0 ? item.report.injuries.join(", ") : t("card.noneReported")}
+            {item.report.injuries.length > 0
+              ? item.report.injuries.join(", ")
+              : t("card.noneReported")}
           </dd>
         </div>
 
@@ -415,7 +443,9 @@ export function IncidentCard({
             <ul className="list-disc pl-5 space-y-1">
               {mergedReports.map((merged) => (
                 <li key={merged.id}>
-                  <span className="font-semibold">{t("card.mergedItemPrefix", { id: merged.id })}</span>{" "}
+                  <span className="font-semibold">
+                    {t("card.mergedItemPrefix", { id: merged.id })}
+                  </span>{" "}
                   {merged.originalText}
                 </li>
               ))}
@@ -475,9 +505,7 @@ export function IncidentCard({
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300 pt-1">
-        <span>
-          {item.source === "ai" ? t("card.sourceAi") : t("card.sourceFallback")}
-        </span>
+        <span>{item.source === "ai" ? t("card.sourceAi") : t("card.sourceFallback")}</span>
       </div>
 
       {item.trace.length > 0 && (

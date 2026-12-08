@@ -30,7 +30,10 @@ function makeItem(overrides: Partial<QueueItem> = {}): QueueItem {
     },
     source: "fallback",
     needsVerification: true,
-    verificationReasons: ["Rule-based fallback used", "critical urgency without a verified location"],
+    verificationReasons: [
+      "Rule-based fallback used",
+      "critical urgency without a verified location"
+    ],
     vulnerableGroups: [],
     priorityScore: 85,
     responseTarget: "15 min",
@@ -168,7 +171,7 @@ describe("IncidentCard", () => {
     expect(evidenceItems[0]?.textContent).toBe("Haldia dock");
   });
 
-  it('Retry with AI posts single message and updates card on AI success or announces busy when fallback', async () => {
+  it("Retry with AI posts single message and updates card on AI success or announces busy when fallback", async () => {
     const user = userEvent.setup();
 
     const fallbackItem = {

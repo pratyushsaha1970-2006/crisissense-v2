@@ -186,11 +186,9 @@ describe("createGeminiClient", () => {
         new Promise((resolve, reject) => {
           modelsCalled.push(model);
           if (model === "model-1" || model === "model-2") {
-            config.abortSignal?.addEventListener(
-              "abort",
-              () => reject(new Error("aborted")),
-              { once: true }
-            );
+            config.abortSignal?.addEventListener("abort", () => reject(new Error("aborted")), {
+              once: true
+            });
             return;
           }
           resolve({ text: '{"reports":[]}' });
@@ -352,7 +350,9 @@ describe("createGeminiClient", () => {
         const level = config.thinkingConfig?.thinkingLevel;
         sentThinkingLevels.push(level);
         if (level === ThinkingLevel.MINIMAL) {
-          throw Object.assign(new Error("Thinking level MINIMAL is not supported"), { status: 400 });
+          throw Object.assign(new Error("Thinking level MINIMAL is not supported"), {
+            status: 400
+          });
         }
         return { text: '{"reports":[]}' };
       }

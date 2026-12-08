@@ -47,7 +47,9 @@ describe("TrustPanel", () => {
     expect(screen.getByRole("heading", { name: "AI pipeline" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Rule backup (no AI)" })).toBeTruthy();
     expect(
-      screen.getByText("AI evaluation not run yet. Run npm run eval -- --ai, then npm run trust:build.")
+      screen.getByText(
+        "AI evaluation not run yet. Run npm run eval -- --ai, then npm run trust:build."
+      )
     ).toBeTruthy();
 
     expect(screen.getByText("Urgency accuracy (strict)")).toBeTruthy();
@@ -112,15 +114,28 @@ describe("TrustPanel", () => {
     };
 
     render(<TrustPanel report={aiAndOfflineReport} />);
-    expect(
-      screen.getByText("AI handled 22 of 40; the rest used the rule backup.")
-    ).toBeTruthy();
+    expect(screen.getByText("AI handled 22 of 40; the rest used the rule backup.")).toBeTruthy();
     expect(screen.getByText("55.0%")).toBeTruthy();
     expect(screen.getByText("67.5%")).toBeTruthy();
     expect(screen.getByText("82.5%")).toBeTruthy();
     expect(screen.getByText("88.2%")).toBeTruthy();
-    expect(
-      screen.getByRole("table", { name: "AI pipeline accuracy by language" })
-    ).toBeTruthy();
+    expect(screen.getByRole("table", { name: "AI pipeline accuracy by language" })).toBeTruthy();
+  });
+
+  it("says the AI handled every message when nothing fell back to the rule backup", () => {
+    const fullAiReport: TrustReport = {
+      offline: SAMPLE_REPORT.offline,
+      ai: {
+        ...SAMPLE_REPORT.offline!,
+        mode: "ai",
+        modelsUsed: ["gemini-3.5-flash-lite"],
+        fallbackCount: 0,
+        totals: { ...SAMPLE_REPORT.offline!.totals, fallbackCount: 0, aiCoverage: 1 }
+      }
+    };
+
+    render(<TrustPanel report={fullAiReport} />);
+    expect(screen.getByText("AI handled all 40 messages.")).toBeTruthy();
+    expect(screen.queryByText(/the rest used the rule backup/)).toBeNull();
   });
 });

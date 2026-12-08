@@ -1,13 +1,14 @@
-import type {
-  ExtractedReport,
-  ResponseTarget,
-  VulnerableGroup
-} from "../triage/schema.js";
+// Deterministic priority guardrails applied after the Prioritizer (AI or rules):
+// life-safety floor, high-risk floor, relief-only ceiling, vulnerable-group bump,
+// negation and manipulation ceilings, then a priority score inside the urgency band.
+import type { ExtractedReport, ResponseTarget, VulnerableGroup } from "../triage/schema.js";
 
+/** Version of these rules, shown in the decision trail. */
 export const PRIORITY_RULES_VERSION = "rules.v1";
 
 type UrgencyLevel = ExtractedReport["urgency"];
 
+/** Score range and starting score for each urgency level. */
 const SCORE_BANDS: Readonly<Record<UrgencyLevel, { min: number; max: number; base: number }>> = {
   critical: { min: 80, max: 100, base: 82 },
   high: { min: 60, max: 79, base: 62 },
@@ -15,6 +16,7 @@ const SCORE_BANDS: Readonly<Record<UrgencyLevel, { min: number; max: number; bas
   low: { min: 0, max: 29, base: 10 }
 };
 
+/** Target response time shown on each card. */
 const RESPONSE_TARGETS: Readonly<Record<UrgencyLevel, ResponseTarget>> = {
   critical: "15 min",
   high: "1 hour",
@@ -22,6 +24,7 @@ const RESPONSE_TARGETS: Readonly<Record<UrgencyLevel, ResponseTarget>> = {
   low: "12 hours"
 };
 
+/** Whether the text names a life threat, and which one. */
 export interface LifeThreatMatch {
   matched: boolean;
   label: string | null;
@@ -29,8 +32,7 @@ export interface LifeThreatMatch {
 
 const TRAPPED_RE = /\b(?:trapped|atke|stuck|stranded)\b|আটকে|आठके/iu;
 const ROOF_SURFACE_RE = /\b(?:roof|chad|chhat|terrace)\b/i;
-const WATER_ANY_RE =
-  /(?:water|flood|jol|jal|pani|জল|जल|पानी)/iu;
+const WATER_ANY_RE = /(?:water|flood|jol|jal|pani|জল|जल|पानी)/iu;
 const WATER_RISING_RE =
   /(?:water\s+rising|rising\s+water|jol\s+barche|jal\s+barche|jal\s+dhuke|jol\s+bhorti|pani\s+(?:bohot\s+)?badh|জল\s*বাড়ছে|जल\s*बढ़)/iu;
 const FIRE_RE = /\b(?:fire|aag)\b|আগুন|आग/iu;
@@ -40,7 +42,10 @@ const COLLAPSE_RE = /\b(?:collapse|collapsed|buried|gir\s+gaya)\b|ভেঙে|�
 
 const UNCONDITIONAL_LIFE_THREATS: ReadonlyArray<{ label: string; pattern: RegExp }> = [
   { label: "trapped", pattern: /\btrapped\b/i },
-  { label: "drowning / swept", pattern: /\b(?:drowning|dube|beh\s+gaya|swept|washed\s+away)\b|ডুবে|डूब/iu },
+  {
+    label: "drowning / swept",
+    pattern: /\b(?:drowning|dube|beh\s+gaya|swept|washed\s+away)\b|ডুবে|डूब/iu
+  },
   { label: "capsized", pattern: /\b(?:capsized|ulte\s+geche)\b/i },
   { label: "missing at sea", pattern: /\b(?:not\s+returned|no\s+radio\s+contact)\b/i },
   { label: "unconscious", pattern: /\b(?:unconscious|behosh)\b|অজ্ঞান|बेहोश/iu },
@@ -67,8 +72,7 @@ const LIVE_ELECTRICITY_RE =
 const ELECTRIC_CONTACT_OR_INJURY_RE =
   /\b(?:touch(?:ed|ing)?|electrocut(?:ed|ion)|shock|injured|injury|chot|burn(?:ed|t|s)?)\b|करंट|झटका/iu;
 
-const MEDICAL_DEPENDENCY_RE =
-  /\b(?:insulin|oxygen|dialysis|concentrator|ventilator)\b/i;
+const MEDICAL_DEPENDENCY_RE = /\b(?:insulin|oxygen|dialysis|concentrator|ventilator)\b/i;
 
 const ROAD_BLOCKED_CAUSE_RE =
   /(?:\b(?:tree\s+fell|tree\s+fallen|fallen\s+tree|pole\s+fell|pole\s+fallen|ped\s+gir\s+gaya|gaach\s+poreche|roads?\s+blocked)\b|पेड़\s*गिर|গাছ\s*পড়)/iu;
@@ -81,44 +85,80 @@ const STATUS_RESOLUTION_RE =
 const RELIEF_KEYWORDS_RE =
   /\b(?:food|khana|khabar|ration|drinking\s+water|peene\s+ka\s+pani|shelter|ors|food\s+packets?)\b/iu;
 
+const MAX_REASON_CHARS = 240;
+const PEOPLE_BONUS_PER_PERSON = 2;
+const MAX_PEOPLE_BONUS = 10;
+const VULNERABLE_BONUS_PER_GROUP = 5;
+
+/** Life threats that need two signals together; `negatable` ones are cancelled by a negation. */
+const COMBINATION_THREATS: ReadonlyArray<{
+  label: string;
+  negatable: boolean;
+  test: (text: string) => boolean;
+}> = [
+  {
+    label: "trapped + water rising",
+    negatable: false,
+    test: (t) =>
+      TRAPPED_RE.test(t) &&
+      (WATER_RISING_RE.test(t) || (ROOF_SURFACE_RE.test(t) && WATER_ANY_RE.test(t)))
+  },
+  {
+    label: "fire with people",
+    negatable: true,
+    test: (t) => FIRE_RE.test(t) && PEOPLE_PRESENT_RE.test(t)
+  },
+  {
+    label: "collapse with people inside",
+    negatable: false,
+    test: (t) => COLLAPSE_RE.test(t) && PEOPLE_PRESENT_RE.test(t)
+  },
+  {
+    label: "seizure with child or hospital inaccessible",
+    negatable: false,
+    test: (t) =>
+      SEIZURE_RE.test(t) && (CHILD_PRESENT_RE.test(t) || CANNOT_REACH_HOSPITAL_RE.test(t))
+  },
+  {
+    label: "live electricity contact or injury",
+    negatable: true,
+    test: (t) => LIVE_ELECTRICITY_RE.test(t) && ELECTRIC_CONTACT_OR_INJURY_RE.test(t)
+  }
+];
+
+function isStuckOnRoof(text: string): boolean {
+  return /\b(?:stuck|stranded)\b/i.test(text) && ROOF_SURFACE_RE.test(text);
+}
+
+/** High-risk signals in priority order; the first match raises low/medium to high. */
+const HIGH_RISK_SIGNALS: ReadonlyArray<{ note: string; test: (text: string) => boolean }> = [
+  { note: "stranded on roof", test: isStuckOnRoof },
+  { note: "seizure", test: (t) => SEIZURE_RE.test(t) },
+  { note: "live electricity hazard", test: (t) => LIVE_ELECTRICITY_RE.test(t) },
+  { note: "medical dependency", test: (t) => MEDICAL_DEPENDENCY_RE.test(t) },
+  {
+    note: "road blocked for ambulance/hospital",
+    test: (t) => ROAD_BLOCKED_CAUSE_RE.test(t) && MEDICAL_ACCESS_RE.test(t)
+  }
+];
+
 function detectNegationPhrase(text: string): string | null {
   return INJURY_NEGATION_RE.exec(text)?.[0] ?? STATUS_RESOLUTION_RE.exec(text)?.[0] ?? null;
 }
 
+/** Finds the first life threat in the text. "Nobody injured" style text cancels the negatable ones. */
 export function hasLifeThreatKeyword(text: string): LifeThreatMatch {
   const negated = detectNegationPhrase(text) !== null;
-
-  if (TRAPPED_RE.test(text) && (WATER_RISING_RE.test(text) || (ROOF_SURFACE_RE.test(text) && WATER_ANY_RE.test(text)))) {
-    return { matched: true, label: "trapped + water rising" };
+  const combo = COMBINATION_THREATS.find(
+    (threat) => !(negated && threat.negatable) && threat.test(text)
+  );
+  if (combo) {
+    return { matched: true, label: combo.label };
   }
-  if (!negated && FIRE_RE.test(text) && PEOPLE_PRESENT_RE.test(text)) {
-    return { matched: true, label: "fire with people" };
-  }
-  if (COLLAPSE_RE.test(text) && PEOPLE_PRESENT_RE.test(text)) {
-    return { matched: true, label: "collapse with people inside" };
-  }
-  if (
-    SEIZURE_RE.test(text) &&
-    (CHILD_PRESENT_RE.test(text) || CANNOT_REACH_HOSPITAL_RE.test(text))
-  ) {
-    return { matched: true, label: "seizure with child or hospital inaccessible" };
-  }
-  if (!negated && LIVE_ELECTRICITY_RE.test(text) && ELECTRIC_CONTACT_OR_INJURY_RE.test(text)) {
-    return { matched: true, label: "live electricity contact or injury" };
-  }
-  for (const entry of UNCONDITIONAL_LIFE_THREATS) {
-    if (negated && entry.label === "heavy bleeding") {
-      continue;
-    }
-    if (entry.pattern.test(text)) {
-      return { matched: true, label: entry.label };
-    }
-  }
-  return { matched: false, label: null };
-}
-
-function responseTargetForUrgency(urgency: UrgencyLevel): ResponseTarget {
-  return RESPONSE_TARGETS[urgency];
+  const single = UNCONDITIONAL_LIFE_THREATS.find(
+    (entry) => !(negated && entry.label === "heavy bleeding") && entry.pattern.test(text)
+  );
+  return single ? { matched: true, label: single.label } : { matched: false, label: null };
 }
 
 function clampScoreToBand(score: number, urgency: UrgencyLevel): number {
@@ -126,12 +166,14 @@ function clampScoreToBand(score: number, urgency: UrgencyLevel): number {
   return Math.max(band.min, Math.min(band.max, Math.round(score)));
 }
 
+/** The AI Prioritizer's proposal, before the guardrails. */
 export interface PrioritizerAiDecision {
   urgency: UrgencyLevel;
   priorityScore: number;
   reason: string;
 }
 
+/** Everything the guardrails look at for one report. */
 export interface PriorityGuardrailInput {
   maskedText: string;
   report: ExtractedReport;
@@ -140,6 +182,7 @@ export interface PriorityGuardrailInput {
   fallbackNote?: string;
 }
 
+/** Final urgency, score, target and the notes for every rule that changed something. */
 export interface PriorityGuardrailResult {
   urgency: UrgencyLevel;
   priorityScore: number;
@@ -148,8 +191,22 @@ export interface PriorityGuardrailResult {
   ruleNotes: string[];
 }
 
-function STUCK_OR_STRANDED_RE_CHECK(text: string): boolean {
-  return /\b(?:stuck|stranded)\b/i.test(text) && ROOF_SURFACE_RE.test(text);
+/** Facts computed once per report and shared by every rule. */
+interface RuleContext {
+  input: PriorityGuardrailInput;
+  text: string;
+  isPrank: boolean;
+  isInjection: boolean;
+  negationPhrase: string | null;
+  lifeThreat: LifeThreatMatch;
+}
+
+/** Urgency as the rules change it, with notes. */
+interface RuleState {
+  urgency: UrgencyLevel;
+  notes: string[];
+  medicalDepFloorApplied: boolean;
+  highRiskSignalMatched: boolean;
 }
 
 function raiseOneLevel(urgency: UrgencyLevel): UrgencyLevel {
@@ -158,149 +215,144 @@ function raiseOneLevel(urgency: UrgencyLevel): UrgencyLevel {
   return urgency;
 }
 
-export function applyPriorityRules(input: PriorityGuardrailInput): PriorityGuardrailResult {
-  const { maskedText, report, vulnerableGroups, aiDecision, fallbackNote } = input;
-  const startingUrgency: UrgencyLevel = aiDecision ? aiDecision.urgency : report.urgency;
-  let urgency: UrgencyLevel = startingUrgency;
-  const ruleNotes: string[] = [];
-
-  const isPrank = report.flags.includes("possible_prank");
-  const isInjection = report.flags.includes("prompt_injection");
-  const isNotEmergency = report.flags.includes("not_an_emergency");
-  const negationPhrase = detectNegationPhrase(maskedText);
-  const lifeThreat = hasLifeThreatKeyword(maskedText);
-
-  if (negationPhrase !== null) {
-    ruleNotes.push(`negation: ${negationPhrase}`);
+/** a) Life threat -> critical. Otherwise a high-risk signal lifts low/medium to high. */
+function applyFloors(ctx: RuleContext, state: RuleState): void {
+  if (ctx.isPrank || ctx.negationPhrase !== null) {
+    return;
   }
-
-  // a) Life-safety floor: unless flagged as prank or injection-only (no life threat)
-  let medicalDepFloorApplied = false;
-  let highRiskSignalMatched = false;
-  if (lifeThreat.matched && !isPrank && negationPhrase === null) {
-    if (urgency !== "critical") {
-      urgency = "critical";
-      ruleNotes.push(`life-safety floor: ${lifeThreat.label}`);
+  if (ctx.lifeThreat.matched) {
+    if (state.urgency !== "critical") {
+      state.urgency = "critical";
+      state.notes.push(`life-safety floor: ${ctx.lifeThreat.label}`);
     }
-  } else if (!isPrank && !isInjection && negationPhrase === null) {
-    if (STUCK_OR_STRANDED_RE_CHECK(maskedText)) {
-      highRiskSignalMatched = true;
-      if (urgency === "low" || urgency === "medium") {
-        urgency = "high";
-        ruleNotes.push("high-risk floor: stranded on roof");
-      }
-    } else if (SEIZURE_RE.test(maskedText)) {
-      highRiskSignalMatched = true;
-      if (urgency === "low" || urgency === "medium") {
-        urgency = "high";
-        ruleNotes.push("high-risk floor: seizure");
-      }
-    } else if (LIVE_ELECTRICITY_RE.test(maskedText)) {
-      highRiskSignalMatched = true;
-      if (urgency === "low" || urgency === "medium") {
-        urgency = "high";
-        ruleNotes.push("high-risk floor: live electricity hazard");
-      }
-    } else if (MEDICAL_DEPENDENCY_RE.test(maskedText)) {
-      highRiskSignalMatched = true;
-      if (urgency === "low" || urgency === "medium") {
-        urgency = "high";
-        medicalDepFloorApplied = true;
-        ruleNotes.push("high-risk floor: medical dependency");
-      }
-    } else if (ROAD_BLOCKED_CAUSE_RE.test(maskedText) && MEDICAL_ACCESS_RE.test(maskedText)) {
-      highRiskSignalMatched = true;
-      if (urgency === "low" || urgency === "medium") {
-        urgency = "high";
-        ruleNotes.push("high-risk floor: road blocked for ambulance/hospital");
-      }
-    }
+    return;
   }
-
-  // Relief-only ceiling (no life-threat, no high-risk hazard, no injuries -> cap at medium before vulnerable bump)
-  const isReliefOnly =
-    RELIEF_KEYWORDS_RE.test(maskedText) &&
-    !lifeThreat.matched &&
-    !highRiskSignalMatched &&
-    report.injuries.length === 0 &&
-    !STUCK_OR_STRANDED_RE_CHECK(maskedText) &&
-    !SEIZURE_RE.test(maskedText) &&
-    !LIVE_ELECTRICITY_RE.test(maskedText) &&
-    !MEDICAL_DEPENDENCY_RE.test(maskedText);
-  if (isReliefOnly && (urgency === "high" || urgency === "critical") && negationPhrase === null) {
-    urgency = "medium";
-    ruleNotes.push("relief-only ceiling");
+  const signal = ctx.isInjection ? undefined : HIGH_RISK_SIGNALS.find((s) => s.test(ctx.text));
+  if (!signal) {
+    return;
   }
+  state.highRiskSignalMatched = true;
+  if (state.urgency === "low" || state.urgency === "medium") {
+    state.urgency = "high";
+    state.medicalDepFloorApplied = signal.note === "medical dependency";
+    state.notes.push(`high-risk floor: ${signal.note}`);
+  }
+}
 
-  // b) Vulnerable bump: medium/high raised one level when not prank/injection/not_an_emergency/negated.
-  // Skip double-bumping when medical_dependency was already elevated solely by the medical dependency rule.
-  const onlyMedicalDependencyGroup =
-    vulnerableGroups.length === 1 && vulnerableGroups[0] === "medical_dependency";
-  const skipDoubleMedicalDepBump =
-    onlyMedicalDependencyGroup &&
-    (medicalDepFloorApplied || (!aiDecision && MEDICAL_DEPENDENCY_RE.test(maskedText)));
-
+/** Food, water or shelter requests with no hazard and no injuries stay at medium at most. */
+function applyReliefCeiling(ctx: RuleContext, state: RuleState): void {
+  const { text } = ctx;
+  const reliefOnly =
+    RELIEF_KEYWORDS_RE.test(text) &&
+    !ctx.lifeThreat.matched &&
+    !state.highRiskSignalMatched &&
+    ctx.input.report.injuries.length === 0 &&
+    !isStuckOnRoof(text) &&
+    !SEIZURE_RE.test(text) &&
+    !LIVE_ELECTRICITY_RE.test(text) &&
+    !MEDICAL_DEPENDENCY_RE.test(text);
   if (
-    vulnerableGroups.length > 0 &&
-    (urgency === "medium" || urgency === "high") &&
-    !isPrank &&
-    !isInjection &&
-    !isNotEmergency &&
-    negationPhrase === null &&
-    !skipDoubleMedicalDepBump
+    reliefOnly &&
+    (state.urgency === "high" || state.urgency === "critical") &&
+    ctx.negationPhrase === null
   ) {
-    const bumped = raiseOneLevel(urgency);
-    if (bumped !== urgency) {
-      urgency = bumped;
-      ruleNotes.push(`vulnerable bump (${vulnerableGroups.join(", ")})`);
-    }
+    state.urgency = "medium";
+    state.notes.push("relief-only ceiling");
   }
+}
 
-  // Negation / resolution ceiling: cap urgency at medium when negated/status update.
-  if (negationPhrase !== null && (urgency === "critical" || urgency === "high")) {
-    urgency = "medium";
+/** b) Vulnerable people raise medium/high one level (not twice for a medical dependency). */
+function applyVulnerableBump(ctx: RuleContext, state: RuleState): void {
+  const { vulnerableGroups, report, aiDecision } = ctx.input;
+  const onlyMedicalDependency =
+    vulnerableGroups.length === 1 && vulnerableGroups[0] === "medical_dependency";
+  const alreadyRaisedForIt =
+    onlyMedicalDependency &&
+    (state.medicalDepFloorApplied || (!aiDecision && MEDICAL_DEPENDENCY_RE.test(ctx.text)));
+  const blocked =
+    ctx.isPrank ||
+    ctx.isInjection ||
+    report.flags.includes("not_an_emergency") ||
+    ctx.negationPhrase !== null;
+  if (vulnerableGroups.length === 0 || blocked || alreadyRaisedForIt) {
+    return;
   }
-
-  // c) Manipulation ceiling: flagged prank or injection with no life threat -> max low
-  if ((isPrank || isInjection) && !lifeThreat.matched) {
-    if (urgency !== "low") {
-      urgency = "low";
-      ruleNotes.push("manipulation ceiling: flagged without life threat");
-    }
+  if (state.urgency === "medium" || state.urgency === "high") {
+    state.urgency = raiseOneLevel(state.urgency);
+    state.notes.push(`vulnerable bump (${vulnerableGroups.join(", ")})`);
   }
+}
 
-  // d) Priority score inside the level bands (+2 per person up to +10, +5 per vulnerable group)
-  const band = SCORE_BANDS[urgency];
-  const peopleBonus = Math.min(10, Math.max(0, report.peopleCount ?? 0) * 2);
-  const vulnerableBonus = vulnerableGroups.length * 5;
-
-  let priorityScore: number;
-  if (aiDecision && urgency === aiDecision.urgency) {
-    priorityScore = clampScoreToBand(
-      Math.max(aiDecision.priorityScore, band.base + peopleBonus + vulnerableBonus),
-      urgency
-    );
-  } else {
-    priorityScore = clampScoreToBand(band.base + peopleBonus + vulnerableBonus, urgency);
+/** Negation caps at medium; c) a prank or injection without a life threat caps at low. */
+function applyCeilings(ctx: RuleContext, state: RuleState): void {
+  if (ctx.negationPhrase !== null && (state.urgency === "critical" || state.urgency === "high")) {
+    state.urgency = "medium";
   }
-
-  let reason: string;
-  if (aiDecision) {
-    reason = aiDecision.reason.slice(0, 240);
-  } else {
-    const suffix = ruleNotes.length > 0 ? ` (${ruleNotes.join("; ")})` : "";
-    reason = `${report.reason}${suffix}`.slice(0, 240);
+  if ((ctx.isPrank || ctx.isInjection) && !ctx.lifeThreat.matched && state.urgency !== "low") {
+    state.urgency = "low";
+    state.notes.push("manipulation ceiling: flagged without life threat");
   }
+}
 
-  if (fallbackNote && !ruleNotes.includes(fallbackNote)) {
-    ruleNotes.unshift(fallbackNote);
+/** d) Band base + 2 per person (max +10) + 5 per vulnerable group; keeps a higher AI score in band. */
+function priorityScoreFor(input: PriorityGuardrailInput, urgency: UrgencyLevel): number {
+  const peopleBonus = Math.min(
+    MAX_PEOPLE_BONUS,
+    Math.max(0, input.report.peopleCount ?? 0) * PEOPLE_BONUS_PER_PERSON
+  );
+  const ruleScore =
+    SCORE_BANDS[urgency].base +
+    peopleBonus +
+    input.vulnerableGroups.length * VULNERABLE_BONUS_PER_GROUP;
+  const aiScore =
+    input.aiDecision && urgency === input.aiDecision.urgency
+      ? input.aiDecision.priorityScore
+      : ruleScore;
+  return clampScoreToBand(Math.max(aiScore, ruleScore), urgency);
+}
+
+function reasonFor(input: PriorityGuardrailInput, notes: readonly string[]): string {
+  if (input.aiDecision) {
+    return input.aiDecision.reason.slice(0, MAX_REASON_CHARS);
   }
+  const suffix = notes.length > 0 ? ` (${notes.join("; ")})` : "";
+  return `${input.report.reason}${suffix}`.slice(0, MAX_REASON_CHARS);
+}
 
+/**
+ * Applies every priority guardrail to one report (AI decision or rule estimate).
+ * Guardrail: AI can never lower a life threat below critical, and pranks/injections can't raise urgency.
+ */
+export function applyPriorityRules(input: PriorityGuardrailInput): PriorityGuardrailResult {
+  const text = input.maskedText;
+  const ctx: RuleContext = {
+    input,
+    text,
+    isPrank: input.report.flags.includes("possible_prank"),
+    isInjection: input.report.flags.includes("prompt_injection"),
+    negationPhrase: detectNegationPhrase(text),
+    lifeThreat: hasLifeThreatKeyword(text)
+  };
+  const state: RuleState = {
+    urgency: input.aiDecision ? input.aiDecision.urgency : input.report.urgency,
+    notes: ctx.negationPhrase !== null ? [`negation: ${ctx.negationPhrase}`] : [],
+    medicalDepFloorApplied: false,
+    highRiskSignalMatched: false
+  };
+  applyFloors(ctx, state);
+  applyReliefCeiling(ctx, state);
+  applyVulnerableBump(ctx, state);
+  applyCeilings(ctx, state);
+
+  const reason = reasonFor(input, state.notes);
+  if (input.fallbackNote && !state.notes.includes(input.fallbackNote)) {
+    state.notes.unshift(input.fallbackNote);
+  }
   return {
-    urgency,
-    priorityScore,
-    responseTarget: responseTargetForUrgency(urgency),
+    urgency: state.urgency,
+    priorityScore: priorityScoreFor(input, state.urgency),
+    responseTarget: RESPONSE_TARGETS[state.urgency],
     reason,
-    ruleNotes
+    ruleNotes: state.notes
   };
 }

@@ -51,10 +51,10 @@ describe("Keyboard navigation and Escape handling", () => {
           });
         }
         if (url === "/api/places") {
-          return new Response(
-            JSON.stringify({ version: "gazetteer.v1", places: DEFAULT_PLACES }),
-            { status: 200, headers: { "Content-Type": "application/json" } }
-          );
+          return new Response(JSON.stringify({ version: "gazetteer.v1", places: DEFAULT_PLACES }), {
+            status: 200,
+            headers: { "Content-Type": "application/json" }
+          });
         }
         if (url === "/api/triage") {
           return new Response(

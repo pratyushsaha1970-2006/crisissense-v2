@@ -45,11 +45,7 @@ describe("golden night end-to-end offline regression (all 36 night-shift events)
         const prefixedId = `${prefix}${res.id}`;
         const rawDupOf = res.duplicateOf;
         const finalDupOf =
-          rawDupOf === null
-            ? null
-            : cardsById.has(rawDupOf)
-              ? rawDupOf
-              : `${prefix}${rawDupOf}`;
+          rawDupOf === null ? null : cardsById.has(rawDupOf) ? rawDupOf : `${prefix}${rawDupOf}`;
 
         const stored: StoredNightCard = {
           id: prefixedId,

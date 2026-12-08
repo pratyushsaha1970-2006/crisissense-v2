@@ -97,16 +97,12 @@ describe("planner agent", () => {
   it("quotes matched phrases in deterministic rationales and excludes flood camp from boat rescue", async () => {
     const out = await runPlanner(
       [
-        makePlannerItem(
-          "n34",
-          "Snake bite in Moyna flood camp, 12 year old boy, leg swelling",
-          {
-            location: "Moyna",
-            urgency: "critical",
-            injuries: ["Snake bite"],
-            resourcesNeeded: ["ambulance"]
-          }
-        )
+        makePlannerItem("n34", "Snake bite in Moyna flood camp, 12 year old boy, leg swelling", {
+          location: "Moyna",
+          urgency: "critical",
+          injuries: ["Snake bite"],
+          resourcesNeeded: ["ambulance"]
+        })
       ],
       { llm: null, useAi: false }
     );
@@ -135,18 +131,23 @@ describe("planner agent", () => {
     );
 
     expect(plannerOut[0]?.suggestions.some((s) => s.unitId === "water_rescue_boat")).toBe(false);
-    expect(plannerOut[0]?.suggestions.some((s) => s.unitId === "civil_defence_evacuation")).toBe(true);
+    expect(plannerOut[0]?.suggestions.some((s) => s.unitId === "civil_defence_evacuation")).toBe(
+      true
+    );
     expect(plannerOut[1]?.suggestions.some((s) => s.unitId === "water_rescue_boat")).toBe(true);
 
     const offlineTriage = await triage(
-      [
-        "पानी घर में घुस गया है",
-        "মহিষাদলে তিনজন ছাদে আটকে আছি নিচে জল ভর্তি"
-      ],
+      ["पानी घर में घुस गया है", "মহিষাদলে তিনজন ছাদে আটকে আছি নিচে জল ভর্তি"],
       null
     );
-    expect(offlineTriage.results[0]?.suggestions.some((s) => s.unitId === "water_rescue_boat")).toBe(false);
-    expect(offlineTriage.results[0]?.suggestions.some((s) => s.unitId === "civil_defence_evacuation")).toBe(true);
-    expect(offlineTriage.results[1]?.suggestions.some((s) => s.unitId === "water_rescue_boat")).toBe(true);
+    expect(
+      offlineTriage.results[0]?.suggestions.some((s) => s.unitId === "water_rescue_boat")
+    ).toBe(false);
+    expect(
+      offlineTriage.results[0]?.suggestions.some((s) => s.unitId === "civil_defence_evacuation")
+    ).toBe(true);
+    expect(
+      offlineTriage.results[1]?.suggestions.some((s) => s.unitId === "water_rescue_boat")
+    ).toBe(true);
   });
 });

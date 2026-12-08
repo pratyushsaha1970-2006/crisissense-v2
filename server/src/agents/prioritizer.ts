@@ -1,3 +1,5 @@
+// Prioritizer agent: sets urgency, priority score, response target and a reason for each
+// report. The AI proposes; the deterministic guardrails in priorityRules.ts always have the last word.
 import { z } from "zod";
 import { geminiPrioritizerSchema } from "../triage/geminiSchema.js";
 import type { LlmClient } from "../triage/llm.js";
@@ -15,6 +17,9 @@ export const name = "prioritizer";
 export const version = 1;
 
 const PRIORITIZER_TIMEOUT_MS = 20_000;
+const MAX_LOGGED_ERROR_CHARS = 200;
+const UNAVAILABLE_NOTE = `Prioritizer AI unavailable, ${PRIORITY_RULES_VERSION} applied`;
+const RULES_ONLY_NOTE = `${PRIORITY_RULES_VERSION} applied`;
 
 const PrioritizerDecisionSchema = z
   .object({
@@ -31,6 +36,7 @@ const PrioritizerResponseSchema = z
   })
   .strict();
 
+/** One report to prioritise. */
 export interface PrioritizerItemInput {
   id: string;
   maskedText: string;
@@ -38,6 +44,7 @@ export interface PrioritizerItemInput {
   vulnerableGroups: readonly VulnerableGroup[];
 }
 
+/** Final priority for one report and its trace step. */
 export interface PrioritizerItemOutput {
   id: string;
   urgency: ExtractedReport["urgency"];
@@ -47,6 +54,7 @@ export interface PrioritizerItemOutput {
   traceEntry: TraceEntry;
 }
 
+/** Same option shape as the other agents. */
 export interface PrioritizerRunOptions {
   llm: LlmClient | null;
   useAi: boolean;
@@ -58,6 +66,7 @@ function escapeTagContent(text: string): string {
   return text.replace(/</g, "＜").replace(/>/g, "＞");
 }
 
+/** Reports as JSON inside <reports> tags, with tags in citizen text escaped. */
 function buildPrioritizerUserContent(items: readonly PrioritizerItemInput[]): string {
   const payload = items.map((item) => ({
     id: item.id,
@@ -75,6 +84,65 @@ function buildPrioritizerUserContent(items: readonly PrioritizerItemInput[]): st
   return `<reports>\n${json}\n</reports>`;
 }
 
+type AiDecision = z.infer<typeof PrioritizerDecisionSchema>;
+
+/** First AI decision per id and the model that made them; empty when AI was not used. */
+interface AiDecisions {
+  byId: Map<string, AiDecision>;
+  model?: string;
+}
+
+/** Asks the AI once for all reports; any failure or invalid answer means no AI decisions. */
+async function fetchAiDecisions(
+  items: readonly PrioritizerItemInput[],
+  options: PrioritizerRunOptions
+): Promise<AiDecisions> {
+  if (!options.useAi || options.llm === null) {
+    return { byId: new Map() };
+  }
+  try {
+    const response = await options.llm.generateJson({
+      system: loadPrompt(name, version),
+      user: buildPrioritizerUserContent(items),
+      jsonSchema: geminiPrioritizerSchema,
+      timeoutMs: options.timeoutMs ?? PRIORITIZER_TIMEOUT_MS,
+      signal: options.signal
+    });
+    const validated = PrioritizerResponseSchema.safeParse(JSON.parse(response.text) as unknown);
+    if (!validated.success) {
+      const issueMsg = validated.error.issues
+        .slice(0, 2)
+        .map((i) => `${i.path.join(".") || "<root>"}: ${i.message}`)
+        .join("; ");
+      console.warn(`[prioritizer] invalid AI schema: ${issueMsg}`);
+      return { byId: new Map() };
+    }
+    const byId = new Map<string, AiDecision>();
+    for (const decision of validated.data.decisions) {
+      if (!byId.has(decision.id)) {
+        byId.set(decision.id, decision);
+      }
+    }
+    return { byId, model: response.modelUsed };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    console.warn(`[prioritizer] AI failed: ${msg.slice(0, MAX_LOGGED_ERROR_CHARS)}`);
+    return { byId: new Map() };
+  }
+}
+
+function prioritizerTrace(model: string | undefined, notes: readonly string[]): TraceEntry {
+  const base = { agent: "Prioritizer", version: `v${version}` } as const;
+  const note = notes.length > 0 ? { note: notes.join("; ") } : {};
+  return model !== undefined
+    ? { ...base, source: "ai", model, ...note }
+    : { ...base, source: "rules", ...note };
+}
+
+/**
+ * Prioritises every report, in input order.
+ * Guardrail: every result goes through applyPriorityRules (life-safety floor, ceilings, score bands).
+ */
 export async function run(
   items: readonly PrioritizerItemInput[],
   options: PrioritizerRunOptions
@@ -82,92 +150,26 @@ export async function run(
   if (items.length === 0) {
     return [];
   }
-
-  const aiDecisionsById = new Map<string, z.infer<typeof PrioritizerDecisionSchema>>();
-  let aiModelUsed: string | undefined;
-  let fallbackReasonNote: string | undefined;
-
-  if (options.useAi && options.llm !== null) {
-    const system = loadPrompt(name, version);
-    const user = buildPrioritizerUserContent(items);
-    const timeoutMs = options.timeoutMs ?? PRIORITIZER_TIMEOUT_MS;
-
-    try {
-      const response = await options.llm.generateJson({
-        system,
-        user,
-        jsonSchema: geminiPrioritizerSchema,
-        timeoutMs,
-        signal: options.signal
-      });
-
-      const parsed: unknown = JSON.parse(response.text);
-      const validated = PrioritizerResponseSchema.safeParse(parsed);
-      if (validated.success) {
-        aiModelUsed = response.modelUsed;
-        for (const decision of validated.data.decisions) {
-          if (!aiDecisionsById.has(decision.id)) {
-            aiDecisionsById.set(decision.id, decision);
-          }
-        }
-      } else {
-        const issueMsg = validated.error.issues
-          .slice(0, 2)
-          .map((i) => `${i.path.join(".") || "<root>"}: ${i.message}`)
-          .join("; ");
-        console.warn(`[prioritizer] invalid AI schema: ${issueMsg}`);
-        fallbackReasonNote = `Prioritizer AI unavailable, ${PRIORITY_RULES_VERSION} applied`;
-      }
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      console.warn(`[prioritizer] AI failed: ${msg.slice(0, 200)}`);
-      fallbackReasonNote = `Prioritizer AI unavailable, ${PRIORITY_RULES_VERSION} applied`;
-    }
-  } else if (options.llm !== null && !options.useAi) {
-    fallbackReasonNote = `${PRIORITY_RULES_VERSION} applied`;
-  } else {
-    fallbackReasonNote = `Prioritizer AI unavailable, ${PRIORITY_RULES_VERSION} applied`;
-  }
-
+  const ai = await fetchAiDecisions(items, options);
+  // AI switched off on purpose reads "rules applied"; any other reason reads "AI unavailable".
+  const ruleNote = options.llm !== null && !options.useAi ? RULES_ONLY_NOTE : UNAVAILABLE_NOTE;
   return items.map((item) => {
-    const aiDecision = aiDecisionsById.get(item.id) ?? null;
-    const usedAiForItem = aiDecision !== null && aiModelUsed !== undefined;
-    const guardrailNote = !usedAiForItem
-      ? fallbackReasonNote ?? `Prioritizer AI unavailable, ${PRIORITY_RULES_VERSION} applied`
-      : undefined;
-
+    const aiDecision = ai.byId.get(item.id) ?? null;
+    const usedAi = aiDecision !== null && ai.model !== undefined;
     const result = applyPriorityRules({
       maskedText: item.maskedText,
       report: item.report,
       vulnerableGroups: item.vulnerableGroups,
       aiDecision,
-      fallbackNote: guardrailNote
+      fallbackNote: usedAi ? undefined : ruleNote
     });
-
-    const noteText = result.ruleNotes.length > 0 ? result.ruleNotes.join("; ") : undefined;
-
-    const traceEntry: TraceEntry = usedAiForItem
-      ? {
-          agent: "Prioritizer",
-          version: `v${version}`,
-          source: "ai",
-          model: aiModelUsed,
-          ...(noteText ? { note: noteText } : {})
-        }
-      : {
-          agent: "Prioritizer",
-          version: `v${version}`,
-          source: "rules",
-          ...(noteText ? { note: noteText } : {})
-        };
-
     return {
       id: item.id,
       urgency: result.urgency,
       priorityScore: result.priorityScore,
       responseTarget: result.responseTarget,
       reason: result.reason,
-      traceEntry
+      traceEntry: prioritizerTrace(usedAi ? ai.model : undefined, result.ruleNotes)
     };
   });
 }

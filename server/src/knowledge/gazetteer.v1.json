@@ -1,149 +1,90 @@
 {
-    "version": "gazetteer.v1",
-    "notes": "Curated Purba Medinipur (West Bengal) places for CrisisSense. Coordinates are approximate town centres (4 decimals), used only to place OPERATOR-VERIFIED reports on the map. Never used to guess a location the message does not name.",
-    "places": [
-        {
-            "key": "haldia",
-            "name": "Haldia",
-            "lat": 22.0667,
-            "lng": 88.0698,
-            "aliases": [
-                "haldia",
-                "holdia",
-                "haldiya",
-                "হলদিয়া",
-                "हल्दिया"
-            ]
-        },
-        {
-            "key": "durgachak",
-            "name": "Durgachak (Haldia)",
-            "lat": 22.0560,
-            "lng": 88.0880,
-            "aliases": [
-                "durgachak",
-                "durga chak",
-                "দুর্গাচক"
-            ]
-        },
-        {
-            "key": "mahishadal",
-            "name": "Mahishadal",
-            "lat": 22.1830,
-            "lng": 87.9870,
-            "aliases": [
-                "mahishadal",
-                "mahisadal",
-                "mohishadal",
-                "মহিষাদল",
-                "महिषादल"
-            ]
-        },
-        {
-            "key": "sutahata",
-            "name": "Sutahata",
-            "lat": 22.1180,
-            "lng": 88.1260,
-            "aliases": [
-                "sutahata",
-                "suta hata",
-                "সুতাহাটা"
-            ]
-        },
-        {
-            "key": "nandigram",
-            "name": "Nandigram",
-            "lat": 22.0100,
-            "lng": 87.9900,
-            "aliases": [
-                "nandigram",
-                "nondigram",
-                "নন্দীগ্রাম",
-                "नंदीग्राम"
-            ]
-        },
-        {
-            "key": "tamluk",
-            "name": "Tamluk",
-            "lat": 22.3000,
-            "lng": 87.9200,
-            "aliases": [
-                "tamluk",
-                "tomluk",
-                "তমলুক",
-                "तमलुक"
-            ]
-        },
-        {
-            "key": "geonkhali",
-            "name": "Geonkhali",
-            "lat": 22.2060,
-            "lng": 88.0450,
-            "aliases": [
-                "geonkhali",
-                "geokhali",
-                "গেঁওখালি"
-            ]
-        },
-        {
-            "key": "kolaghat",
-            "name": "Kolaghat",
-            "lat": 22.4330,
-            "lng": 87.8700,
-            "aliases": [
-                "kolaghat",
-                "kolaghaat",
-                "কোলাঘাট",
-                "कोलाघाट"
-            ]
-        },
-        {
-            "key": "panskura",
-            "name": "Panskura",
-            "lat": 22.4170,
-            "lng": 87.7000,
-            "aliases": [
-                "panskura",
-                "panshkura",
-                "পাঁশকুড়া",
-                "पांसकुड़ा"
-            ]
-        },
-        {
-            "key": "moyna",
-            "name": "Moyna",
-            "lat": 22.2700,
-            "lng": 87.7700,
-            "aliases": [
-                "moyna",
-                "mayna",
-                "ময়না"
-            ]
-        },
-        {
-            "key": "contai",
-            "name": "Contai (Kanthi)",
-            "lat": 21.7800,
-            "lng": 87.7500,
-            "aliases": [
-                "contai",
-                "kanthi",
-                "kanthi town",
-                "কাঁথি",
-                "कांथी"
-            ]
-        },
-        {
-            "key": "digha",
-            "name": "Digha",
-            "lat": 21.6270,
-            "lng": 87.5090,
-            "aliases": [
-                "digha",
-                "dighaa",
-                "দীঘা",
-                "दीघा"
-            ]
-        }
-    ]
+  "version": "gazetteer.v1",
+  "notes": "Curated Purba Medinipur (West Bengal) places for CrisisSense. Coordinates are approximate town centres (4 decimals), used only to place OPERATOR-VERIFIED reports on the map. Never used to guess a location the message does not name.",
+  "places": [
+    {
+      "key": "haldia",
+      "name": "Haldia",
+      "lat": 22.0667,
+      "lng": 88.0698,
+      "aliases": ["haldia", "holdia", "haldiya", "হলদিয়া", "हल्दिया"]
+    },
+    {
+      "key": "durgachak",
+      "name": "Durgachak (Haldia)",
+      "lat": 22.056,
+      "lng": 88.088,
+      "aliases": ["durgachak", "durga chak", "দুর্গাচক"]
+    },
+    {
+      "key": "mahishadal",
+      "name": "Mahishadal",
+      "lat": 22.183,
+      "lng": 87.987,
+      "aliases": ["mahishadal", "mahisadal", "mohishadal", "মহিষাদল", "महिषादल"]
+    },
+    {
+      "key": "sutahata",
+      "name": "Sutahata",
+      "lat": 22.118,
+      "lng": 88.126,
+      "aliases": ["sutahata", "suta hata", "সুতাহাটা"]
+    },
+    {
+      "key": "nandigram",
+      "name": "Nandigram",
+      "lat": 22.01,
+      "lng": 87.99,
+      "aliases": ["nandigram", "nondigram", "নন্দীগ্রাম", "नंदीग्राम"]
+    },
+    {
+      "key": "tamluk",
+      "name": "Tamluk",
+      "lat": 22.3,
+      "lng": 87.92,
+      "aliases": ["tamluk", "tomluk", "তমলুক", "तमलुक"]
+    },
+    {
+      "key": "geonkhali",
+      "name": "Geonkhali",
+      "lat": 22.206,
+      "lng": 88.045,
+      "aliases": ["geonkhali", "geokhali", "গেঁওখালি"]
+    },
+    {
+      "key": "kolaghat",
+      "name": "Kolaghat",
+      "lat": 22.433,
+      "lng": 87.87,
+      "aliases": ["kolaghat", "kolaghaat", "কোলাঘাট", "कोलाघाट"]
+    },
+    {
+      "key": "panskura",
+      "name": "Panskura",
+      "lat": 22.417,
+      "lng": 87.7,
+      "aliases": ["panskura", "panshkura", "পাঁশকুড়া", "पांसकुड़ा"]
+    },
+    {
+      "key": "moyna",
+      "name": "Moyna",
+      "lat": 22.27,
+      "lng": 87.77,
+      "aliases": ["moyna", "mayna", "ময়না"]
+    },
+    {
+      "key": "contai",
+      "name": "Contai (Kanthi)",
+      "lat": 21.78,
+      "lng": 87.75,
+      "aliases": ["contai", "kanthi", "kanthi town", "কাঁথি", "कांथी"]
+    },
+    {
+      "key": "digha",
+      "name": "Digha",
+      "lat": 21.627,
+      "lng": 87.509,
+      "aliases": ["digha", "dighaa", "দীঘা", "दीघा"]
+    }
+  ]
 }

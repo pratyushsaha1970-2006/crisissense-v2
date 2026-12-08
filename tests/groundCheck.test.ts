@@ -69,10 +69,19 @@ describe("groundReport", () => {
   });
 
   it("supports English, Hindi, and Bengali romanized number words", () => {
-    expect(groundReport(makeBaseReport({ peopleCount: 3 }), "tin jon trapped").report.peopleCount).toBe(3);
-    expect(groundReport(makeBaseReport({ peopleCount: 5 }), "five people stranded").report.peopleCount).toBe(5);
-    expect(groundReport(makeBaseReport({ peopleCount: 10 }), "das log atke").report.peopleCount).toBe(10);
-    expect(groundReport(makeBaseReport({ peopleCount: 15 }), "fifteen people stranded").report.peopleCount).toBe(15);
+    expect(
+      groundReport(makeBaseReport({ peopleCount: 3 }), "tin jon trapped").report.peopleCount
+    ).toBe(3);
+    expect(
+      groundReport(makeBaseReport({ peopleCount: 5 }), "five people stranded").report.peopleCount
+    ).toBe(5);
+    expect(
+      groundReport(makeBaseReport({ peopleCount: 10 }), "das log atke").report.peopleCount
+    ).toBe(10);
+    expect(
+      groundReport(makeBaseReport({ peopleCount: 15 }), "fifteen people stranded").report
+        .peopleCount
+    ).toBe(15);
   });
 
   it('keeps peopleCount for "ekjon" -> 1, "৫ জন" -> 5, "एक आदमी" -> 1, and clears "my father" with peopleCount 1 -> null', () => {
@@ -86,8 +95,7 @@ describe("groundReport", () => {
     ).toBe(2);
 
     expect(
-      groundReport(makeBaseReport({ peopleCount: 5 }), "আমরা ৫ জন ছাদে আটকে আছি").report
-        .peopleCount
+      groundReport(makeBaseReport({ peopleCount: 5 }), "আমরা ৫ জন ছাদে আটকে আছি").report.peopleCount
     ).toBe(5);
 
     expect(

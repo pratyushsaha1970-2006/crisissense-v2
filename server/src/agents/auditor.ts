@@ -1,3 +1,6 @@
+// Auditor agent: last check on every card. Deterministic checks always run (numbers in the
+// reason must be in the message, fire service needs a fire/rescue word, flagged messages can
+// not be critical without a life threat); AI issues are added when the AI is available.
 import { z } from "zod";
 import { AUDIT_ISSUE_TYPES, geminiAuditorSchema } from "../triage/geminiSchema.js";
 import { hasNumberInText } from "../triage/groundCheck.js";
@@ -10,6 +13,8 @@ export const name = "auditor";
 export const version = 1;
 
 const AUDITOR_TIMEOUT_MS = 20_000;
+const MAX_LOGGED_ERROR_CHARS = 200;
+const RULES_ONLY_NOTE = "Auditor AI unavailable, deterministic checks only";
 const FIRE_OR_RESCUE_RE =
   /\b(?:fire|aag|flame|smoke|burn|burning|collapse|collapsed|debris|rubble|wall|building|trapped|rescue|electrocution|sparks|chemical|gas leak|bhenge|chapa|atke|dhas|malba|phanse|tree|fallen\s+tree|ped|gaach|branch|road\s+blocked)\b|আগুন|ভেঙে|ধসে|চাপা|আটকে|গাছ|आग|ढह|गिरा|मलबा|फंसे|चिंगारी|केमिकल|पेड़/iu;
 
@@ -62,6 +67,7 @@ function escapeTagContent(text: string): string {
   return text.replace(/</g, "＜").replace(/>/g, "＞");
 }
 
+/** Cases as JSON inside <cases> tags, with tags in citizen text escaped. */
 function buildAuditorUserContent(items: readonly AuditorItemInput[]): string {
   const payload = items.map((item) => ({
     id: item.id,
@@ -82,6 +88,7 @@ function buildAuditorUserContent(items: readonly AuditorItemInput[]): string {
   return `<cases>\n${json}\n</cases>`;
 }
 
+/** The always-on checks; each finding becomes a verification reason on the card. */
 function runDeterministicAudit(
   maskedText: string,
   report: ExtractedReport,
@@ -126,6 +133,83 @@ function runDeterministicAudit(
   return issues;
 }
 
+type AiAudit = z.infer<typeof AuditEntrySchema>;
+
+/** First AI audit per id and the model that made them; empty when AI was not used. */
+interface AiAudits {
+  byId: Map<string, AiAudit>;
+  model?: string;
+}
+
+async function fetchAiAudits(
+  items: readonly AuditorItemInput[],
+  options: AuditorRunOptions
+): Promise<AiAudits> {
+  if (!options.useAi || options.llm === null) {
+    return { byId: new Map() };
+  }
+  try {
+    const response = await options.llm.generateJson({
+      system: loadPrompt(name, version),
+      user: buildAuditorUserContent(items),
+      jsonSchema: geminiAuditorSchema,
+      timeoutMs: options.timeoutMs ?? AUDITOR_TIMEOUT_MS,
+      signal: options.signal
+    });
+    const validated = AuditorResponseSchema.safeParse(JSON.parse(response.text) as unknown);
+    if (!validated.success) {
+      const issueMsg = validated.error.issues
+        .slice(0, 2)
+        .map((i) => `${i.path.join(".") || "<root>"}: ${i.message}`)
+        .join("; ");
+      console.warn(`[auditor] invalid AI schema: ${issueMsg}`);
+      return { byId: new Map() };
+    }
+    const byId = new Map<string, AiAudit>();
+    for (const audit of validated.data.audits) {
+      if (!byId.has(audit.id)) {
+        byId.set(audit.id, audit);
+      }
+    }
+    return { byId, model: response.modelUsed };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    console.warn(`[auditor] AI failed: ${msg.slice(0, MAX_LOGGED_ERROR_CHARS)}`);
+    return { byId: new Map() };
+  }
+}
+
+/** Deterministic issues first, then AI issues that are not exact duplicates. */
+function mergeIssues(
+  deterministic: readonly AuditIssue[],
+  aiIssues: readonly AuditIssue[]
+): AuditIssue[] {
+  const combined = [...deterministic];
+  for (const issue of aiIssues) {
+    if (!combined.some((e) => e.type === issue.type && e.detail === issue.detail)) {
+      combined.push(issue);
+    }
+  }
+  return combined;
+}
+
+function auditorTrace(model: string | undefined, issueCount: number): TraceEntry {
+  const base = { agent: "Auditor", version: `v${version}` } as const;
+  if (model === undefined) {
+    return { ...base, source: "rules", note: RULES_ONLY_NOTE };
+  }
+  return {
+    ...base,
+    source: "ai",
+    model,
+    note: issueCount > 0 ? `review (${issueCount} issues)` : "pass"
+  };
+}
+
+/**
+ * Audits every card, in input order. Any issue sets needsVerification.
+ * Guardrail: the deterministic checks run even when the AI says "pass".
+ */
 export async function run(
   items: readonly AuditorItemInput[],
   options: AuditorRunOptions
@@ -133,103 +217,19 @@ export async function run(
   if (items.length === 0) {
     return [];
   }
-
-  const aiAuditsById = new Map<string, z.infer<typeof AuditEntrySchema>>();
-  let aiModelUsed: string | undefined;
-  let fallbackNote: string | undefined;
-
-  if (options.useAi && options.llm !== null) {
-    const system = loadPrompt(name, version);
-    const user = buildAuditorUserContent(items);
-    const timeoutMs = options.timeoutMs ?? AUDITOR_TIMEOUT_MS;
-
-    try {
-      const response = await options.llm.generateJson({
-        system,
-        user,
-        jsonSchema: geminiAuditorSchema,
-        timeoutMs,
-        signal: options.signal
-      });
-
-      const parsed: unknown = JSON.parse(response.text);
-      const validated = AuditorResponseSchema.safeParse(parsed);
-      if (validated.success) {
-        aiModelUsed = response.modelUsed;
-        for (const audit of validated.data.audits) {
-          if (!aiAuditsById.has(audit.id)) {
-            aiAuditsById.set(audit.id, audit);
-          }
-        }
-      } else {
-        const issueMsg = validated.error.issues
-          .slice(0, 2)
-          .map((i) => `${i.path.join(".") || "<root>"}: ${i.message}`)
-          .join("; ");
-        console.warn(`[auditor] invalid AI schema: ${issueMsg}`);
-        fallbackNote = "Auditor AI unavailable, deterministic checks only";
-      }
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      console.warn(`[auditor] AI failed: ${msg.slice(0, 200)}`);
-      fallbackNote = "Auditor AI unavailable, deterministic checks only";
-    }
-  } else {
-    fallbackNote = "Auditor AI unavailable, deterministic checks only";
-  }
-
+  const ai = await fetchAiAudits(items, options);
   return items.map((item) => {
-    const deterministicIssues = runDeterministicAudit(
-      item.maskedText,
-      item.report,
-      item.suggestions
+    const aiAudit = ai.byId.get(item.id);
+    const issues = mergeIssues(
+      runDeterministicAudit(item.maskedText, item.report, item.suggestions),
+      aiAudit?.issues ?? []
     );
-    const aiAudit = aiAuditsById.get(item.id);
-    const usedAiForItem = aiAudit !== undefined && aiModelUsed !== undefined;
-
-    const combinedIssues: AuditIssue[] = [...deterministicIssues];
-    if (aiAudit) {
-      for (const issue of aiAudit.issues) {
-        const dup = combinedIssues.some(
-          (existing) => existing.type === issue.type && existing.detail === issue.detail
-        );
-        if (!dup) {
-          combinedIssues.push(issue);
-        }
-      }
-    }
-
-    const verificationReasons = combinedIssues.map(
-      (issue) => `Auditor: ${issue.type}: ${issue.detail}`
-    );
-    const needsVerification = combinedIssues.length > 0;
-
-    let traceEntry: TraceEntry;
-    if (usedAiForItem) {
-      const verdictLabel =
-        combinedIssues.length > 0 ? `review (${combinedIssues.length} issues)` : "pass";
-      traceEntry = {
-        agent: "Auditor",
-        version: `v${version}`,
-        source: "ai",
-        model: aiModelUsed,
-        note: verdictLabel
-      };
-    } else {
-      traceEntry = {
-        agent: "Auditor",
-        version: `v${version}`,
-        source: "rules",
-        note: fallbackNote ?? "Auditor AI unavailable, deterministic checks only"
-      };
-    }
-
     return {
       id: item.id,
-      issues: combinedIssues,
-      verificationReasons,
-      needsVerification,
-      traceEntry
+      issues,
+      verificationReasons: issues.map((issue) => `Auditor: ${issue.type}: ${issue.detail}`),
+      needsVerification: issues.length > 0,
+      traceEntry: auditorTrace(aiAudit !== undefined ? ai.model : undefined, issues.length)
     };
   });
 }

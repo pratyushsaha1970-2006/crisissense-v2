@@ -47,7 +47,10 @@ interface WindowWithSpeechRecognition {
 
 const AUTO_STOP_MS = 60_000;
 
-const VOICE_LANG_OPTIONS: readonly { value: SpeechLocale; labelKey: "voice.lang.enIn" | "voice.lang.hiIn" | "voice.lang.bnIn" }[] = [
+const VOICE_LANG_OPTIONS: readonly {
+  value: SpeechLocale;
+  labelKey: "voice.lang.enIn" | "voice.lang.hiIn" | "voice.lang.bnIn";
+}[] = [
   { value: "en-IN", labelKey: "voice.lang.enIn" },
   { value: "hi-IN", labelKey: "voice.lang.hiIn" },
   { value: "bn-IN", labelKey: "voice.lang.bnIn" }
@@ -251,10 +254,7 @@ export function VoiceInput({ onTranscript, disabled = false }: VoiceInputProps) 
     <div className="rounded-lg border border-slate-800 bg-slate-950/60 p-3 space-y-2.5">
       <div className="flex flex-wrap items-end gap-2.5">
         <div className="min-w-[160px] flex-1">
-          <label
-            htmlFor={selectId}
-            className="block text-xs font-medium text-slate-300 mb-1"
-          >
+          <label htmlFor={selectId} className="block text-xs font-medium text-slate-300 mb-1">
             {t("voice.langLabel")}
           </label>
           <select

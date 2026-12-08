@@ -74,10 +74,7 @@ async function fetchWaveTriage(
   return (await response.json()) as TriageApiResponse;
 }
 
-export function SimulateNightPanel({
-  onAppendWave,
-  existingItems = []
-}: SimulateNightPanelProps) {
+export function SimulateNightPanel({ onAppendWave, existingItems = [] }: SimulateNightPanelProps) {
   const { t } = useT();
   const [state, dispatch] = useReducer(simReducer, INITIAL_SIM_STATE);
   const runEpochRef = useRef(0);
@@ -174,8 +171,7 @@ export function SimulateNightPanel({
   }
 
   const clockDisplay = formatSimTime(state.simMinute);
-  const completedWaves =
-    state.inFlight !== null ? state.nextWave - 2 : state.nextWave - 1;
+  const completedWaves = state.inFlight !== null ? state.nextWave - 2 : state.nextWave - 1;
   const latestLog = state.log[state.log.length - 1];
   const waveAnnouncement = latestLog
     ? t("simulate.announceLog", { at: latestLog.at, text: formatSimLogEntry(latestLog, t) })
@@ -246,7 +242,11 @@ export function SimulateNightPanel({
           <span className="block text-xs font-medium text-slate-300">
             {t("simulate.speedLabel")}
           </span>
-          <div role="radiogroup" aria-label={t("simulate.speedLabel")} className="flex flex-wrap gap-2">
+          <div
+            role="radiogroup"
+            aria-label={t("simulate.speedLabel")}
+            className="flex flex-wrap gap-2"
+          >
             {SPEED_OPTIONS.map((speedOption) => {
               const checked = state.speed === speedOption;
               return (

@@ -45,9 +45,7 @@ export function DashboardStrip({ stats }: DashboardStripProps) {
         </div>
 
         <div className="rounded-lg border border-amber-400/50 bg-amber-950/50 px-3 py-2">
-          <dt className="text-xs font-medium text-amber-200">
-            {t("dashboard.needsVerification")}
-          </dt>
+          <dt className="text-xs font-medium text-amber-200">{t("dashboard.needsVerification")}</dt>
           <dd className="text-lg font-bold text-amber-50 tabular-nums">{needsVerification}</dd>
         </div>
 

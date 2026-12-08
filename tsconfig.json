@@ -10,5 +10,11 @@
     "resolveJsonModule": true,
     "noEmit": true
   },
-  "include": ["server/src/**/*.ts", "api/**/*.ts", "scripts/**/*.ts", "tests/**/*.ts", "vitest.config.ts"]
+  "include": [
+    "server/src/**/*.ts",
+    "api/**/*.ts",
+    "scripts/**/*.ts",
+    "tests/**/*.ts",
+    "vitest.config.ts"
+  ]
 }

@@ -2,8 +2,8 @@
 
 > **Decision-support prototype, not a real emergency service. In an emergency call 112.**
 
-**Live demo:** https://crisissense-two.vercel.app
-**Repository:** https://github.com/pratyushsaha1970-2006/crisissense
+**Live demo:** https://crisissense-v2.vercel.app
+**Repository:** https://github.com/pratyushsaha1970-2006/crisissense-v2
 
 CrisisSense turns messy disaster messages (Hindi, Bengali, English, romanized and code-mixed text, typos, emoji, duplicates, pranks) into a ranked, explainable queue that a control-room operator can verify in seconds. Built for Purba Medinipur (Haldia, Nandigram, Contai, Digha and nearby blocks), where cyclones and river floods hit every year.
 
@@ -34,6 +34,8 @@ Persona: a district control-room operator on a cyclone night, receiving hundreds
 5. **Graceful degradation.** If Gemini is slow, rate-limited or down, the same pipeline runs on deterministic rules and the UI says so honestly ("Backup mode", "Partial: 4 of 6 by AI").
 
 ## How the solution works
+
+A module-by-module map, the agent contract, configuration and design decisions are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ### Architecture
 ```mermaid
@@ -141,7 +143,7 @@ Summary below; full threat model in [SECURITY.md](SECURITY.md).
 - Lighthouse Accessibility on the live site: Performance 99, Accessibility 97, Best Practices 96, SEO 82 (mobile, 7 Dec 2026)
 
 ## Testing
-184 automated tests across 45 files (Vitest + Testing Library + supertest), run in CI on every push:
+197 automated tests across 46 files (Vitest + Testing Library + supertest), run in CI on every push with a coverage gate (`npm run test:coverage`: about 91% of lines and 83% of branches covered; CI fails below 85% lines / 75% branches):
 - unit tests for every agent, rule set, scanner and reducer;
 - a **golden night** test that runs the full 36-message night through the pipeline with AI off and checks urgency, counts, merges and guardrails;
 - API tests, accessibility tests, keyboard tests, i18n key-parity tests and a no-`dangerouslySetInnerHTML` test;
@@ -160,21 +162,23 @@ client/src/components/      UI panels: Intake, Queue, IncidentCard, SimulateNigh
 client/src/state/           Pure React reducers and selectors for the triage queue and simulation clock
 client/src/i18n/            English, Hindi and Bengali UI dictionaries and LanguageProvider/useT hook
 client/src/data/            Static demo night-shift dataset, gazetteer place list and generated trust report
-server/src/agents/          Five-agent orchestrator, deterministic priority rules, planner and auditor guardrails
-server/src/triage/          Express/LLM client, schema validation, grounding check, circuit breaker and rule fallback
+server/src/agents/          Five agents and the pipeline orchestrator (each large agent has a sub-folder of small modules)
+server/src/agents/pipeline/ Pipeline steps: prepare, finalize, stages, assemble, cache
+server/src/triage/          Schemas, grounding check, circuit breaker; llm/ (Gemini client) and fallback/ (rule backup)
 server/src/security/        Input sanitization, PII masking, injection/prank scanners and vulnerability rules
 server/src/knowledge/       Purba Medinipur gazetteer and response-unit catalog
 prompts/                    Versioned Markdown system prompts loaded by the agent pipeline
 eval/                       40-item labelled benchmark set and saved offline/AI evaluation outputs
-scripts/                    CLI scripts for Gemini connectivity checks, offline/AI eval and trust report generation
+scripts/                    CLI scripts: Gemini ping, eval (modules in scripts/eval/) and trust report
+docs/                       ARCHITECTURE.md
 tests/                      Vitest suite covering server agents, API endpoints, client UI, map, keyboard and a11y
 ```
 
 ## Run it locally
 Requirements: Node 24, a Gemini API key from Google AI Studio.
 ```bash
-git clone https://github.com/pratyushsaha1970-2006/crisissense.git
-cd crisissense
+git clone https://github.com/pratyushsaha1970-2006/crisissense-v2.git
+cd crisissense-v2
 npm install
 cp .env.example .env        # then put your key in GEMINI_API_KEY and set GEMINI_MODELS
 npm run dev                 # http://localhost:5173

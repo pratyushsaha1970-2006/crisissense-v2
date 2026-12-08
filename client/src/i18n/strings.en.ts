@@ -34,8 +34,7 @@ export const en = {
   "intake.error.server": "Server problem, please try again.",
 
   // Voice input
-  "voice.unsupported":
-    "Voice input is not supported in this browser. Try Chrome or Edge.",
+  "voice.unsupported": "Voice input is not supported in this browser. Try Chrome or Edge.",
   "voice.langLabel": "Voice language",
   "voice.lang.enIn": "English (India)",
   "voice.lang.hiIn": "Hindi (India)",
@@ -45,7 +44,8 @@ export const en = {
   "voice.privacyNote":
     "Voice is converted to text by your browser's speech service. Nothing is sent to CrisisSense until you press Triage.",
   "voice.interimPrefix": "Hearing: {text}",
-  "voice.error.notAllowed": "Microphone access was blocked. Allow microphone permission in browser settings.",
+  "voice.error.notAllowed":
+    "Microphone access was blocked. Allow microphone permission in browser settings.",
   "voice.error.noSpeech": "No speech detected. Try speaking closer to the microphone.",
   "voice.error.network":
     "This browser blocks its speech service (Brave does this). Please use Chrome or Edge for voice input.",
@@ -76,8 +76,7 @@ export const en = {
   "queue.pairsSummary": "{checked} {pairWord} checked, {merged} merged",
   "queue.pairWordSingular": "pair",
   "queue.pairWordPlural": "pairs",
-  "queue.emptyDefault":
-    "Submit incoming messages on the left to inspect prioritized triage cards.",
+  "queue.emptyDefault": "Submit incoming messages on the left to inspect prioritized triage cards.",
   "queue.emptySimulate":
     "Press Play to replay the night. Cards appear here as each wave is triaged.",
   "queue.sectionHeading": "{label} ({count})",
@@ -220,11 +219,13 @@ export const en = {
   // Trust panel
   "trust.aiTitle": "AI pipeline",
   "trust.offlineTitle": "Rule backup (no AI)",
-  "trust.aiMissing": "AI evaluation not run yet. Run npm run eval -- --ai, then npm run trust:build.",
+  "trust.aiMissing":
+    "AI evaluation not run yet. Run npm run eval -- --ai, then npm run trust:build.",
   "trust.offlineMissing":
     "Offline evaluation not run yet. Run npm run eval -- --offline, then npm run trust:build.",
   "trust.columnMeta": "{version} · {count} items · {date}",
   "trust.aiCoverageNote": "AI handled {handled} of {total}; the rest used the rule backup.",
+  "trust.aiCoverageAll": "AI handled all {total} messages.",
   "trust.na": "n/a",
   "trust.naZeroFacts": "n/a (0 facts checked)",
   "trust.fallbackRatio": "{fallback} / {total}",

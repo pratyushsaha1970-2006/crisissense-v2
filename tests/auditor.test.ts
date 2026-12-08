@@ -83,12 +83,7 @@ describe("auditor agent", () => {
 
   it("flags resource_mismatch when fire_service is suggested for drinking water shortage", async () => {
     const outputs = await runAuditor(
-      [
-        makeCase(
-          { resourcesNeeded: ["fire_service"] },
-          "Need drinking water packets near Digha"
-        )
-      ],
+      [makeCase({ resourcesNeeded: ["fire_service"] }, "Need drinking water packets near Digha")],
       { llm: null, useAi: false }
     );
 

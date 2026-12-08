@@ -33,8 +33,7 @@ function formatPinSummary(pin: VerifiedPlacePin, t: TranslateFn): string {
   const chunks = URGENCY_COLUMNS.filter((level) => pin.counts[level] > 0).map((level) =>
     t(`map.countChunk.${level}` as TranslationKey, { count: pin.counts[level] })
   );
-  const reportWord =
-    pin.total === 1 ? t("map.verifiedWordSingular") : t("map.verifiedWordPlural");
+  const reportWord = pin.total === 1 ? t("map.verifiedWordSingular") : t("map.verifiedWordPlural");
   return t("map.placeSummary", {
     place: pin.name,
     chunks: chunks.join(", "),
@@ -173,9 +172,7 @@ export function VerifiedMap({ items, places, onShowInQueue }: VerifiedMapProps) 
           className="relative z-0 h-[340px] sm:h-[420px] w-full rounded-lg border border-slate-700 bg-slate-950 overflow-hidden"
         />
 
-        {!mapReady && (
-          <p className="text-xs text-slate-300">{t("map.loading")}</p>
-        )}
+        {!mapReady && <p className="text-xs text-slate-300">{t("map.loading")}</p>}
 
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
           <p>{t("map.unverifiedSummary", { count: summary.unmappedCount })}</p>

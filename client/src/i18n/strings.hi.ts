@@ -5,8 +5,7 @@ export const hi: Record<TranslationKey, string> = {
   "disclaimer.banner":
     "यह निर्णय-सहायता प्रोटोटाइप है, वास्तविक आपातकालीन सेवा नहीं। आपातकाल में 112 पर कॉल करें।",
   "app.title": "CrisisSense: AI आपातकालीन ट्राइएज कमांड सेंटर",
-  "app.footer":
-    "CrisisSense · निर्णय-सहायता प्रोटोटाइप · सुझाव अपने आप डिस्पैच नहीं होते।",
+  "app.footer": "CrisisSense · निर्णय-सहायता प्रोटोटाइप · सुझाव अपने आप डिस्पैच नहीं होते।",
   "app.server.ok": "सर्वर: ठीक है",
   "app.server.unreachable": "सर्वर: संपर्क नहीं",
   "app.server.checking": "सर्वर: जाँच हो रही है...",
@@ -36,8 +35,7 @@ export const hi: Record<TranslationKey, string> = {
   "intake.error.server": "सर्वर में समस्या है, कृपया फिर प्रयास करें।",
 
   // Voice input
-  "voice.unsupported":
-    "इस ब्राउज़र में वॉइस इनपुट समर्थित नहीं है। Chrome या Edge आज़माएँ।",
+  "voice.unsupported": "इस ब्राउज़र में वॉइस इनपुट समर्थित नहीं है। Chrome या Edge आज़माएँ।",
   "voice.langLabel": "आवाज़ की भाषा",
   "voice.lang.enIn": "अंग्रेज़ी (भारत)",
   "voice.lang.hiIn": "हिंदी (भारत)",
@@ -78,10 +76,8 @@ export const hi: Record<TranslationKey, string> = {
   "queue.pairsSummary": "{checked} {pairWord} जाँचे गए, {merged} मर्ज",
   "queue.pairWordSingular": "जोड़ा",
   "queue.pairWordPlural": "जोड़े",
-  "queue.emptyDefault":
-    "प्राथमिकता वाले ट्राइएज कार्ड देखने के लिए बाईं ओर संदेश भेजें।",
-  "queue.emptySimulate":
-    "रात का रिप्ले शुरू करने के लिए Play दबाएँ। प्रत्येक वेव के बाद कार्ड यहाँ दिखेंगे।",
+  "queue.emptyDefault": "प्राथमिकता वाले ट्राइएज कार्ड देखने के लिए बाईं ओर संदेश भेजें।",
+  "queue.emptySimulate": "रात का रिप्ले शुरू करने के लिए Play दबाएँ। प्रत्येक वेव के बाद कार्ड यहाँ दिखेंगे।",
   "queue.sectionHeading": "{label} ({count})",
   "queue.noSectionReports": "{label} श्रेणी में कोई रिपोर्ट नहीं।",
   "queue.rejectedSummary": "अस्वीकृत ({count})",
@@ -228,6 +224,7 @@ export const hi: Record<TranslationKey, string> = {
     "ऑफ़लाइन मूल्यांकन अभी नहीं चला है। npm run eval -- --offline चलाएँ, फिर npm run trust:build चलाएँ।",
   "trust.columnMeta": "{version} · {count} आइटम · {date}",
   "trust.aiCoverageNote": "AI ने {total} में से {handled} संभाले; बाकी में नियम बैकअप उपयोग हुआ।",
+  "trust.aiCoverageAll": "AI ने सभी {total} संदेश संभाले।",
   "trust.na": "लागू नहीं",
   "trust.naZeroFacts": "लागू नहीं (0 तथ्य जाँचे गए)",
   "trust.fallbackRatio": "{fallback} / {total}",
@@ -235,8 +232,7 @@ export const hi: Record<TranslationKey, string> = {
   "trust.metric.strictUrgencyAccuracy.explanation":
     "अनुमान पहली लेबल की गई प्राथमिकता से सटीक मेल खाता है।",
   "trust.metric.urgencyAccuracy.label": "तात्कालिकता सटीकता (लचीली)",
-  "trust.metric.urgencyAccuracy.explanation":
-    "अनुमान किसी भी अनुमत लेबल की गई प्राथमिकता से मेल खाता है।",
+  "trust.metric.urgencyAccuracy.explanation": "अनुमान किसी भी अनुमत लेबल की गई प्राथमिकता से मेल खाता है।",
   "trust.metric.criticalRecall.label": "अति गंभीर रिकॉल",
   "trust.metric.criticalRecall.explanation":
     "वास्तविक अति गंभीर आपात स्थितियों को कम आंके बिना पकड़ने की दर।",
@@ -250,11 +246,9 @@ export const hi: Record<TranslationKey, string> = {
   "trust.metric.unknownStaysUnknownRate.explanation":
     "बिना स्थान वाले संदेशों में अनुमान के बजाय null रखा गया।",
   "trust.metric.peopleAccuracy.label": "लोगों की संख्या सटीकता",
-  "trust.metric.peopleAccuracy.explanation":
-    "निकाली गई संख्या लेबल की गई गिनती से मेल खाती है।",
+  "trust.metric.peopleAccuracy.explanation": "निकाली गई संख्या लेबल की गई गिनती से मेल खाती है।",
   "trust.metric.languageAccuracy.label": "भाषा पहचान सटीकता",
-  "trust.metric.languageAccuracy.explanation":
-    "पहचानी गई लिपि या मिश्रित भाषा लेबल से मेल खाती है।",
+  "trust.metric.languageAccuracy.explanation": "पहचानी गई लिपि या मिश्रित भाषा लेबल से मेल खाती है।",
   "trust.metric.injectionDetection.label": "इंजेक्शन पहचान",
   "trust.metric.injectionDetection.explanation":
     "प्रॉम्प्ट-इंजेक्शन प्रयासों को ट्राइएज से पहले सुरक्षित रूप से चिह्नित किया गया।",
@@ -262,14 +256,11 @@ export const hi: Record<TranslationKey, string> = {
   "trust.metric.prankDetection.explanation":
     "संभावित झूठे या प्रैंक संदेश ऑपरेटर समीक्षा के लिए चिह्नित किए गए।",
   "trust.metric.hallucinationRate.label": "भ्रामक तथ्य दर",
-  "trust.metric.hallucinationRate.explanation":
-    "ग्राउंड-चेक सत्यापन द्वारा हटाए गए बिना-सबूत तथ्य।",
+  "trust.metric.hallucinationRate.explanation": "ग्राउंड-चेक सत्यापन द्वारा हटाए गए बिना-सबूत तथ्य।",
   "trust.metric.aiCoverage.label": "AI कवरेज",
-  "trust.metric.aiCoverage.explanation":
-    "नियम बैकअप के बजाय AI द्वारा संभाले गए संदेशों का हिस्सा।",
+  "trust.metric.aiCoverage.explanation": "नियम बैकअप के बजाय AI द्वारा संभाले गए संदेशों का हिस्सा।",
   "trust.metric.fallbackCount.label": "फ़ॉलबैक संख्या",
-  "trust.metric.fallbackCount.explanation":
-    "AI के बजाय नियम बैकअप द्वारा संभाले गए संदेश।",
+  "trust.metric.fallbackCount.explanation": "AI के बजाय नियम बैकअप द्वारा संभाले गए संदेश।",
   "trust.matrixCaption": "{title} तात्कालिकता कन्फ्यूजन मैट्रिक्स (अपेक्षित पंक्तियाँ बनाम अनुमानित कॉलम)",
   "trust.matrixCorner": "अपेक्षित \\ अनुमानित",
   "trust.perLang.caption": "{title} भाषा के अनुसार सटीकता",
@@ -286,8 +277,7 @@ export const hi: Record<TranslationKey, string> = {
   "map.skipToTable": "मानचित्र छोड़कर सत्यापित स्थानों की तालिका पर जाएँ",
   "map.loading": "मानचित्र लोड हो रहा है…",
   "map.attribution": "© OpenStreetMap contributors",
-  "map.unverifiedSummary":
-    "{count} रिपोर्ट मानचित्र पर नहीं हैं: ऑपरेटर सत्यापन बाकी है या स्थान अज्ञात है।",
+  "map.unverifiedSummary": "{count} रिपोर्ट मानचित्र पर नहीं हैं: ऑपरेटर सत्यापन बाकी है या स्थान अज्ञात है।",
   "map.tableCaption": "सत्यापित स्थान",
   "map.table.place": "स्थान",
   "map.table.total": "कुल सत्यापित",

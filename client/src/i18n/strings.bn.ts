@@ -5,8 +5,7 @@ export const bn: Record<TranslationKey, string> = {
   "disclaimer.banner":
     "এটি সিদ্ধান্ত-সহায়ক প্রোটোটাইপ, প্রকৃত জরুরি পরিষেবা নয়। জরুরি অবস্থায় ১১২ নম্বরে কল করুন।",
   "app.title": "CrisisSense: AI জরুরি ট্রায়াজ কমান্ড সেন্টার",
-  "app.footer":
-    "CrisisSense · সিদ্ধান্ত-সহায়ক প্রোটোটাইপ · পরামর্শ স্বয়ংক্রিয়ভাবে পাঠানো হয় না।",
+  "app.footer": "CrisisSense · সিদ্ধান্ত-সহায়ক প্রোটোটাইপ · পরামর্শ স্বয়ংক্রিয়ভাবে পাঠানো হয় না।",
   "app.server.ok": "সার্ভার: ঠিক আছে",
   "app.server.unreachable": "সার্ভার: সংযোগ নেই",
   "app.server.checking": "সার্ভার: যাচাই চলছে...",
@@ -36,8 +35,7 @@ export const bn: Record<TranslationKey, string> = {
   "intake.error.server": "সার্ভারে সমস্যা হয়েছে, আবার চেষ্টা করুন।",
 
   // Voice input
-  "voice.unsupported":
-    "এই ব্রাউজারে ভয়েস ইনপুট সমর্থিত নয়। Chrome বা Edge ব্যবহার করুন।",
+  "voice.unsupported": "এই ব্রাউজারে ভয়েস ইনপুট সমর্থিত নয়। Chrome বা Edge ব্যবহার করুন।",
   "voice.langLabel": "ভয়েসের ভাষা",
   "voice.lang.enIn": "ইংরেজি (ভারত)",
   "voice.lang.hiIn": "হিন্দি (ভারত)",
@@ -78,10 +76,8 @@ export const bn: Record<TranslationKey, string> = {
   "queue.pairsSummary": "{checked}টি {pairWord} যাচাই, {merged}টি একীভূত",
   "queue.pairWordSingular": "জোড়া",
   "queue.pairWordPlural": "জোড়া",
-  "queue.emptyDefault":
-    "অগ্রাধিকারভিত্তিক ট্রায়াজ কার্ড দেখতে বাম দিকে বার্তা জমা দিন।",
-  "queue.emptySimulate":
-    "রাতের রিপ্লে চালু করতে Play চাপুন। প্রতিটি ওয়েভের পর কার্ড এখানে দেখাবে।",
+  "queue.emptyDefault": "অগ্রাধিকারভিত্তিক ট্রায়াজ কার্ড দেখতে বাম দিকে বার্তা জমা দিন।",
+  "queue.emptySimulate": "রাতের রিপ্লে চালু করতে Play চাপুন। প্রতিটি ওয়েভের পর কার্ড এখানে দেখাবে।",
   "queue.sectionHeading": "{label} ({count})",
   "queue.noSectionReports": "{label} স্তরে কোনো রিপোর্ট নেই।",
   "queue.rejectedSummary": "বাতিল ({count})",
@@ -228,6 +224,7 @@ export const bn: Record<TranslationKey, string> = {
     "অফলাইন মূল্যায়ন এখনও চালানো হয়নি। npm run eval -- --offline চালান, তারপর npm run trust:build চালান।",
   "trust.columnMeta": "{version} · {count}টি নমুনা · {date}",
   "trust.aiCoverageNote": "AI {total}টির মধ্যে {handled}টি সামলেছে; বাকিগুলো নিয়ম ব্যাকআপে হয়েছে।",
+  "trust.aiCoverageAll": "AI সব {total}টি বার্তা সামলেছে।",
   "trust.na": "প্রযোজ্য নয়",
   "trust.naZeroFacts": "প্রযোজ্য নয় (০টি তথ্য যাচাই)",
   "trust.fallbackRatio": "{fallback} / {total}",
@@ -235,26 +232,20 @@ export const bn: Record<TranslationKey, string> = {
   "trust.metric.strictUrgencyAccuracy.explanation":
     "অনুমানটি প্রথম লেবেল করা অগ্রাধিকারের সাথে সরাসরি মেলে।",
   "trust.metric.urgencyAccuracy.label": "জরুরি স্তরের সঠিকতা (নমনীয়)",
-  "trust.metric.urgencyAccuracy.explanation":
-    "অনুমানটি অনুমোদিত যেকোনো অগ্রাধিকারের সাথে মেলে।",
+  "trust.metric.urgencyAccuracy.explanation": "অনুমানটি অনুমোদিত যেকোনো অগ্রাধিকারের সাথে মেলে।",
   "trust.metric.criticalRecall.label": "জরুরি সংকট রিকল",
-  "trust.metric.criticalRecall.explanation":
-    "কম গুরুত্ব না দেখিয়ে প্রকৃত সংকটপূর্ণ বার্তা ধরার হার।",
+  "trust.metric.criticalRecall.explanation": "কম গুরুত্ব না দেখিয়ে প্রকৃত সংকটপূর্ণ বার্তা ধরার হার।",
   "trust.metric.criticalPrecision.label": "জরুরি সংকট প্রিসিশন",
   "trust.metric.criticalPrecision.explanation":
     "জরুরি সংকট হিসেবে চিহ্নিত রিপোর্টগুলোর মধ্যে প্রকৃত সংকটের অনুপাত।",
   "trust.metric.locationAccuracy.label": "স্থানের সঠিকতা",
-  "trust.metric.locationAccuracy.explanation":
-    "উদ্ধৃত স্থান লেবেল করা এলাকা বা শহরের সাথে মেলে।",
+  "trust.metric.locationAccuracy.explanation": "উদ্ধৃত স্থান লেবেল করা এলাকা বা শহরের সাথে মেলে।",
   "trust.metric.unknownStaysUnknownRate.label": "অজানা স্থান অজানা রাখা",
-  "trust.metric.unknownStaysUnknownRate.explanation":
-    "স্থান না থাকলে অনুমান না করে খালি রাখা হয়েছে।",
+  "trust.metric.unknownStaysUnknownRate.explanation": "স্থান না থাকলে অনুমান না করে খালি রাখা হয়েছে।",
   "trust.metric.peopleAccuracy.label": "মানুষের সংখ্যার সঠিকতা",
-  "trust.metric.peopleAccuracy.explanation":
-    "উল্লিখিত মানুষের সংখ্যার সাথে সঠিক মিল।",
+  "trust.metric.peopleAccuracy.explanation": "উল্লিখিত মানুষের সংখ্যার সাথে সঠিক মিল।",
   "trust.metric.languageAccuracy.label": "ভাষা শনাক্তকরণের সঠিকতা",
-  "trust.metric.languageAccuracy.explanation":
-    "শনাক্তকৃত লিপি বা মিশ্র ভাষা লেবেলের সাথে মেলে।",
+  "trust.metric.languageAccuracy.explanation": "শনাক্তকৃত লিপি বা মিশ্র ভাষা লেবেলের সাথে মেলে।",
   "trust.metric.injectionDetection.label": "ইনজেকশন শনাক্তকরণ",
   "trust.metric.injectionDetection.explanation":
     "প্রম্পট-ইনজেকশন চেষ্টা ট্রায়াজের আগেই নিরাপদভাবে চিহ্নিত।",
@@ -262,14 +253,11 @@ export const bn: Record<TranslationKey, string> = {
   "trust.metric.prankDetection.explanation":
     "সম্ভাব্য ভুয়া বা রসিকতা বার্তা অপারেটর পর্যালোচনার জন্য চিহ্নিত।",
   "trust.metric.hallucinationRate.label": "ভিত্তিহীন তথ্যের হার",
-  "trust.metric.hallucinationRate.explanation":
-    "গ্রাউন্ড-চেক যাচাইয়ে বাদ পড়া অসমর্থিত তথ্য।",
+  "trust.metric.hallucinationRate.explanation": "গ্রাউন্ড-চেক যাচাইয়ে বাদ পড়া অসমর্থিত তথ্য।",
   "trust.metric.aiCoverage.label": "AI কভারেজ",
-  "trust.metric.aiCoverage.explanation":
-    "নিয়ম ব্যাকআপের বদলে AI দ্বারা প্রক্রিয়াকৃত বার্তার অনুপাত।",
+  "trust.metric.aiCoverage.explanation": "নিয়ম ব্যাকআপের বদলে AI দ্বারা প্রক্রিয়াকৃত বার্তার অনুপাত।",
   "trust.metric.fallbackCount.label": "ফলব্যাক সংখ্যা",
-  "trust.metric.fallbackCount.explanation":
-    "AI-এর বদলে নিয়ম ব্যাকআপ দ্বারা প্রক্রিয়াকৃত বার্তা।",
+  "trust.metric.fallbackCount.explanation": "AI-এর বদলে নিয়ম ব্যাকআপ দ্বারা প্রক্রিয়াকৃত বার্তা।",
   "trust.matrixCaption": "{title} জরুরি স্তরের কনফিউশন ম্যাট্রিক্স (প্রত্যাশিত সারি বনাম অনুমান কলাম)",
   "trust.matrixCorner": "প্রত্যাশিত \\ অনুমান",
   "trust.perLang.caption": "{title} ভাষা অনুযায়ী সঠিকতা",
@@ -286,8 +274,7 @@ export const bn: Record<TranslationKey, string> = {
   "map.skipToTable": "মানচিত্র এড়িয়ে যাচাইকৃত স্থানের সারণিতে যান",
   "map.loading": "মানচিত্র লোড হচ্ছে…",
   "map.attribution": "© OpenStreetMap contributors",
-  "map.unverifiedSummary":
-    "{count}টি রিপোর্ট মানচিত্রে নেই: অপারেটর যাচাই বাকি অথবা স্থান অজানা।",
+  "map.unverifiedSummary": "{count}টি রিপোর্ট মানচিত্রে নেই: অপারেটর যাচাই বাকি অথবা স্থান অজানা।",
   "map.tableCaption": "যাচাইকৃত স্থানসমূহ",
   "map.table.place": "স্থান",
   "map.table.total": "মোট যাচাইকৃত",

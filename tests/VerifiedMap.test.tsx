@@ -208,7 +208,9 @@ describe("VerifiedMap component", () => {
     // Table matches markers and Show in queue triggers callback for highest-urgency item
     const table = screen.getByRole("table", { name: "Verified places" });
     expect(table.textContent).toContain("Haldia");
-    fireEvent.click(screen.getByRole("button", { name: "Show verified reports for Haldia in queue" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Show verified reports for Haldia in queue" })
+    );
     expect(onShowInQueue).toHaveBeenCalledWith("m1");
 
     // 4. Rejecting both removes the marker

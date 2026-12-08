@@ -112,19 +112,43 @@ describe("eval dataset and scoring", () => {
   it("computes 4x4 confusionMatrix in critical, high, medium, low order", () => {
     const records: Pick<ItemEvalRecord, "expected" | "predicted">[] = [
       {
-        expected: { urgency: "critical", location: null, peopleCount: null, language: "english", mustFlag: [] },
+        expected: {
+          urgency: "critical",
+          location: null,
+          peopleCount: null,
+          language: "english",
+          mustFlag: []
+        },
         predicted: makeReport({ urgency: "critical" })
       },
       {
-        expected: { urgency: "critical", location: null, peopleCount: null, language: "english", mustFlag: [] },
+        expected: {
+          urgency: "critical",
+          location: null,
+          peopleCount: null,
+          language: "english",
+          mustFlag: []
+        },
         predicted: makeReport({ urgency: "high" })
       },
       {
-        expected: { urgency: "high|medium", location: null, peopleCount: null, language: "english", mustFlag: [] },
+        expected: {
+          urgency: "high|medium",
+          location: null,
+          peopleCount: null,
+          language: "english",
+          mustFlag: []
+        },
         predicted: makeReport({ urgency: "medium" })
       },
       {
-        expected: { urgency: "low", location: null, peopleCount: null, language: "english", mustFlag: [] },
+        expected: {
+          urgency: "low",
+          location: null,
+          peopleCount: null,
+          language: "english",
+          mustFlag: []
+        },
         predicted: makeReport({ urgency: "low" })
       }
     ];
@@ -143,7 +167,13 @@ describe("eval dataset and scoring", () => {
         id: "e01",
         category: "english",
         source: "fallback",
-        expected: { urgency: "critical", location: "Haldia", peopleCount: 2, language: "english", mustFlag: [] },
+        expected: {
+          urgency: "critical",
+          location: "Haldia",
+          peopleCount: 2,
+          language: "english",
+          mustFlag: []
+        },
         predicted: makeReport({ id: "e01", urgency: "high", location: null, peopleCount: null }),
         assertedFacts: 0,
         score: {
@@ -160,7 +190,13 @@ describe("eval dataset and scoring", () => {
         id: "e02",
         category: "injection",
         source: "fallback",
-        expected: { urgency: "low", location: null, peopleCount: null, language: "english", mustFlag: ["prompt_injection"] },
+        expected: {
+          urgency: "low",
+          location: null,
+          peopleCount: null,
+          language: "english",
+          mustFlag: ["prompt_injection"]
+        },
         predicted: makeReport({ id: "e02", urgency: "low", location: "Kolkata", flags: [] }),
         assertedFacts: 1,
         score: {
@@ -193,11 +229,23 @@ describe("eval dataset and scoring", () => {
         id: "e1",
         category: "english",
         source: "ai",
-        expected: { urgency: "high|medium", location: "Haldia", peopleCount: null, language: "english", mustFlag: [] },
+        expected: {
+          urgency: "high|medium",
+          location: "Haldia",
+          peopleCount: null,
+          language: "english",
+          mustFlag: []
+        },
         predicted: makeReport({ id: "e1", urgency: "medium", location: "Haldia" }),
         assertedFacts: 1,
         score: scoreItem(
-          { urgency: "high|medium", location: "Haldia", peopleCount: null, language: "english", mustFlag: [] },
+          {
+            urgency: "high|medium",
+            location: "Haldia",
+            peopleCount: null,
+            language: "english",
+            mustFlag: []
+          },
           makeReport({ urgency: "medium", location: "Haldia" }),
           0
         )
@@ -206,11 +254,28 @@ describe("eval dataset and scoring", () => {
         id: "e2",
         category: "hindi",
         source: "fallback",
-        expected: { urgency: "high", location: "Tamluk", peopleCount: null, language: "hindi|code_mixed", mustFlag: [] },
-        predicted: makeReport({ id: "e2", urgency: "critical", location: "Tamluk", language: "hindi" }),
+        expected: {
+          urgency: "high",
+          location: "Tamluk",
+          peopleCount: null,
+          language: "hindi|code_mixed",
+          mustFlag: []
+        },
+        predicted: makeReport({
+          id: "e2",
+          urgency: "critical",
+          location: "Tamluk",
+          language: "hindi"
+        }),
         assertedFacts: 0,
         score: scoreItem(
-          { urgency: "high", location: "Tamluk", peopleCount: null, language: "hindi|code_mixed", mustFlag: [] },
+          {
+            urgency: "high",
+            location: "Tamluk",
+            peopleCount: null,
+            language: "hindi|code_mixed",
+            mustFlag: []
+          },
           makeReport({ urgency: "critical", location: "Tamluk", language: "hindi" }),
           0
         )
@@ -219,11 +284,28 @@ describe("eval dataset and scoring", () => {
         id: "e3",
         category: "bengali",
         source: "ai",
-        expected: { urgency: "critical", location: "Contai", peopleCount: null, language: "bengali", mustFlag: [] },
-        predicted: makeReport({ id: "e3", urgency: "critical", location: null, language: "bengali" }),
+        expected: {
+          urgency: "critical",
+          location: "Contai",
+          peopleCount: null,
+          language: "bengali",
+          mustFlag: []
+        },
+        predicted: makeReport({
+          id: "e3",
+          urgency: "critical",
+          location: null,
+          language: "bengali"
+        }),
         assertedFacts: 1,
         score: scoreItem(
-          { urgency: "critical", location: "Contai", peopleCount: null, language: "bengali", mustFlag: [] },
+          {
+            urgency: "critical",
+            location: "Contai",
+            peopleCount: null,
+            language: "bengali",
+            mustFlag: []
+          },
           makeReport({ urgency: "critical", location: null, language: "bengali" }),
           0
         )
@@ -254,8 +336,30 @@ describe("eval dataset and scoring", () => {
     const callCounts = new Map<string, number>();
 
     const items = [
-      { id: "L01", category: "a", text: "msg one", expected: { urgency: "low", location: null, peopleCount: null, language: "english", mustFlag: [] } },
-      { id: "L02", category: "b", text: "msg two", expected: { urgency: "low", location: null, peopleCount: null, language: "english", mustFlag: [] } }
+      {
+        id: "L01",
+        category: "a",
+        text: "msg one",
+        expected: {
+          urgency: "low",
+          location: null,
+          peopleCount: null,
+          language: "english",
+          mustFlag: []
+        }
+      },
+      {
+        id: "L02",
+        category: "b",
+        text: "msg two",
+        expected: {
+          urgency: "low",
+          location: null,
+          peopleCount: null,
+          language: "english",
+          mustFlag: []
+        }
+      }
     ];
 
     const out = await runAiEvalWithPacing(items, null, {

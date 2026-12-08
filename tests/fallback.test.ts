@@ -71,12 +71,10 @@ describe("ruleBasedReport", () => {
     expect(detectLanguage("khana nahi hai 2 din se, Sutahata school me 40 log hain")).toBe("hindi");
     expect(detectLanguage("teen log chhat par phase hain Panskura station ke paas")).toBe("hindi");
     // Bengali script (L05) and Devanagari script (L06)
-    expect(
-      detectLanguage("নন্দীগ্রামে বাঁধ ভেঙে গেছে, আমরা ৫ জন ছাদে আটকে আছি, জল বাড়ছে")
-    ).toBe("bengali");
-    expect(detectLanguage("तमलुक में घर गिर गया, एक आदमी के सिर से खून बह रहा है")).toBe(
-      "hindi"
+    expect(detectLanguage("নন্দীগ্রামে বাঁধ ভেঙে গেছে, আমরা ৫ জন ছাদে আটকে আছি, জল বাড়ছে")).toBe(
+      "bengali"
     );
+    expect(detectLanguage("तमलुक में घर गिर गया, एक आदमी के सिर से खून बह रहा है")).toBe("hindi");
     // Code-mixed: both scripts, native + >=2 English words, romanized + >=3 common English words
     expect(detectLanguage("জল বাড়ছে पानी बढ़ रहा है")).toBe("code_mixed");
     expect(detectLanguage("জল বাড়ছে please help at Haldia")).toBe("code_mixed");
@@ -120,10 +118,8 @@ describe("ruleBasedReport", () => {
       ).urgency
     ).toBe("critical");
     expect(
-      ruleBasedReport(
-        "n14",
-        "कोलाघाट में बिजली का खंभा गिरा, तार सड़क पर पड़े हैं, चिंगारी निकल रही है"
-      ).urgency
+      ruleBasedReport("n14", "कोलाघाट में बिजली का खंभा गिरा, तार सड़क पर पड़े हैं, चिंगारी निकल रही है")
+        .urgency
     ).toBe("high");
     expect(
       ruleBasedReport(

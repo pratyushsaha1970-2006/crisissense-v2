@@ -52,10 +52,7 @@ export interface EvalResultInput {
   meta?: {
     modelsUsed?: string[];
   };
-  totals: Omit<
-    TrustReportTotals,
-    "strictUrgencyAccuracy" | "criticalPrecision" | "aiCoverage"
-  > & {
+  totals: Omit<TrustReportTotals, "strictUrgencyAccuracy" | "criticalPrecision" | "aiCoverage"> & {
     strictUrgencyAccuracy?: number;
     criticalPrecision?: number | null;
     aiCoverage?: number;
@@ -77,30 +74,27 @@ function criticalPrecisionFromMatrix(matrix: readonly number[][]): number | null
   return trueCritical / predictedCritical;
 }
 
+/** Saved matrix if present, else rebuilt from items, else all zeros. */
+function matrixFor(raw: EvalResultInput, items: NonNullable<EvalResultInput["items"]>): number[][] {
+  if (Array.isArray(raw.confusionMatrix) && raw.confusionMatrix.length === 4) {
+    return raw.confusionMatrix.map((row) => [...row]);
+  }
+  return items.length > 0 ? confusionMatrix(items) : [0, 1, 2, 3].map(() => [0, 0, 0, 0]);
+}
+
+/** One Trust panel column from a saved eval result; older files get missing metrics derived. */
 function extractTrustReportEntry(raw: EvalResultInput | null): TrustReportEntry | null {
   if (!raw) {
     return null;
   }
 
   const items = Array.isArray(raw.items) ? raw.items : [];
-  const matrix =
-    Array.isArray(raw.confusionMatrix) && raw.confusionMatrix.length === 4
-      ? raw.confusionMatrix.map((row) => [...row])
-      : items.length > 0
-        ? confusionMatrix(items)
-        : [
-            [0, 0, 0, 0],
-            [0, 0, 0, 0],
-            [0, 0, 0, 0],
-            [0, 0, 0, 0]
-          ];
+  const matrix = matrixFor(raw, items);
 
   const derived = items.length > 0 ? summarizeRecords(items) : null;
   const fallbackCount = raw.totals.fallbackCount;
   const count = raw.totals.count;
-  const aiCoverage =
-    raw.totals.aiCoverage ??
-    (count === 0 ? 0 : (count - fallbackCount) / count);
+  const aiCoverage = raw.totals.aiCoverage ?? (count === 0 ? 0 : (count - fallbackCount) / count);
 
   return {
     version: raw.version,

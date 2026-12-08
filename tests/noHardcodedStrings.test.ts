@@ -165,7 +165,12 @@ function scanJsxElement(
   return source.length;
 }
 
-function skipBraceBlock(source: string, pos: number, scanJsx: boolean, collected?: { line: number; text: string }[]): number {
+function skipBraceBlock(
+  source: string,
+  pos: number,
+  scanJsx: boolean,
+  collected?: { line: number; text: string }[]
+): number {
   let i = pos + 1;
   let depth = 1;
   while (i < source.length && depth > 0) {
